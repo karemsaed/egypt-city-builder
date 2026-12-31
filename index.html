@@ -227,14 +227,14 @@ function C(hex, t){
   const key = hex + '|' + t.toFixed(2);
   let v = _cc.get(key); if (v) return v;
   const [r,g,b] = _hx(hex);
-  const nr = r*0.66 + 12, ng = g*0.69 + 14, nb = b*0.86 + 26;
+  const nr = r*0.70 + 11, ng = g*0.72 + 13, nb = b*0.86 + 24;
   v = 'rgb(' + Math.round(r+(nr-r)*t) + ',' + Math.round(g+(ng-g)*t) + ',' + Math.round(b+(nb-b)*t) + ')';
   _cc.set(key, v); return v;
 }
 function CA(hex, a, t){
   if (t === undefined) t = NT;
   const [r,g,b] = _hx(hex);
-  const nr = r*0.66 + 12, ng = g*0.69 + 14, nb = b*0.86 + 26;
+  const nr = r*0.70 + 11, ng = g*0.72 + 13, nb = b*0.86 + 24;
   return 'rgba(' + Math.round(r+(nr-r)*t) + ',' + Math.round(g+(ng-g)*t) + ',' + Math.round(b+(nb-b)*t) + ',' + a + ')';
 }
 function lit(hex, a){
@@ -702,8 +702,121 @@ function decoReeds(c){
 function decoBoat(c){ boat(c, 0.5, 0.58, 1.15, true); }
 function decoBush(c){ bush(c, 0.45, 0.55, 1.1); bush(c, 0.6, 0.6, 0.8); }
 
+
+/* ---------- the pharaoh temple (main building, 3x3) ---------- */
+function taper(c, x0,y0,x1,y1, z0,z1, k, top, left, right, line){
+  const x0t=x0+k, x1t=x1-k, y0t=y0+k, y1t=y1-k;
+  fill(c, [P(x1,y0,z0), P(x1,y1,z0), P(x1t,y1t,z1), P(x1t,y0t,z1)], right, line, 0.7);
+  fill(c, [P(x0,y1,z0), P(x1,y1,z0), P(x1t,y1t,z1), P(x0t,y1t,z1)], left, line, 0.7);
+  fill(c, [P(x0t,y0t,z1), P(x1t,y0t,z1), P(x1t,y1t,z1), P(x0t,y1t,z1)], top, line, 0.7);
+}
+function faceY(c, x0,x1, Y, z0,z1, col, stroke){ fill(c, [P(x0,Y,z1), P(x1,Y,z1), P(x1,Y,z0), P(x0,Y,z0)], col, stroke, 0.6); }
+function faceX(c, y0,y1, X, z0,z1, col, stroke){ fill(c, [P(X,y0,z1), P(X,y1,z1), P(X,y1,z0), P(X,y0,z0)], col, stroke, 0.6); }
+function tpole(c, gx, gy, z0, z1, pen){
+  const a = P(gx,gy,z0), b = P(gx,gy,z1);
+  c.strokeStyle = C('#6f4f2c'); c.lineWidth = 1.9; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke();
+  fill(c, [{x:b.x, y:b.y-1}, {x:b.x+19, y:b.y+5}, {x:b.x, y:b.y+13}], pen, null, 0);
+  fill(c, [{x:b.x, y:b.y-1}, {x:b.x+19, y:b.y+5}, {x:b.x+17, y:b.y+7}, {x:b.x, y:b.y+5}], C('#8e2f22'), null, 0);
+  c.fillStyle = C('#f2c964'); c.beginPath(); c.arc(b.x, b.y-2.2, 2.6, 0, 6.3); c.fill();
+}
+function tstatue(c, gx, gy, z0, colL, colD){
+  const b = P(gx,gy,z0), h = 26;
+  c.fillStyle = colD; c.fillRect(b.x-6.4, b.y-5, 12.8, 5.4);
+  c.fillStyle = colL; c.fillRect(b.x-5.2, b.y-h, 10.4, h-5);
+  c.fillStyle = colD; c.fillRect(b.x+0.4, b.y-h, 4.8, h-5);
+  c.fillStyle = colL; c.beginPath(); c.arc(b.x-0.3, b.y-h-2.8, 3.9, 0, 6.3); c.fill();
+  c.fillStyle = C('#2f4f7a'); c.fillRect(b.x-5.6, b.y-h-4.6, 4.4, 6.6);
+  c.fillStyle = colD; c.fillRect(b.x-5.6, b.y-h-4.6, 1.6, 6.6);
+}
+function tcol(c, gx, gy, z0, z1, r, colL, colD, cap){
+  const b = P(gx,gy,z0), t = P(gx,gy,z1);
+  c.fillStyle = colL; c.fillRect(b.x-r, t.y, r*2, b.y-t.y);
+  c.fillStyle = colD; c.fillRect(b.x+r*0.35, t.y, r*0.65, b.y-t.y);
+  c.fillStyle = C(cap);
+  c.fillRect(b.x-r*1.8, t.y-r*1.2, r*3.6, r*1.6);
+  c.fillRect(b.x-r*1.5, b.y-r*0.9, r*3, r*1.1);
+}
+function dwing(c, gx, gy, z, w, col){
+  const p = P(gx,gy,z);
+  c.fillStyle = C(col);
+  c.beginPath(); c.ellipse(p.x, p.y, w, w*0.30, 0, 0, 6.3); c.fill();
+  c.fillStyle = C('#b98b22');
+  for (let i=-1;i<=1;i++){
+    c.beginPath(); c.ellipse(p.x + i*w*0.72, p.y + 0.6, w*0.30, w*0.16, 0, 0, 6.3); c.fill();
+  }
+  c.fillStyle = C('#f6dc94');
+  c.beginPath(); c.arc(p.x, p.y-0.4, w*0.26, 0, 6.3); c.fill();
+}
+function dTemple(c){
+  const TOP='#f7e8c4', YF='#e8cd9c', XF='#b2854a', LN='#6f4f28';
+  const CTOP='#fdf5dd', CYF='#f2dcb0', CXF='#c99f66';
+  const GTOP='#fbf0d0', GYF='#efd7a6', GXF='#c79b60';
+  const DARK='#2a1c0c', DARK2='#402d16', GOLD='#f4cd68', BLUE='#2c6b86', RED='#b8402f';
+
+  shadow(c, 0.06,0.06,2.94,2.94, 0.30);
+
+  /* platform */
+  taper(c, 0.06,0.06,2.94,2.94, 0,9, 0.02, C(TOP), C(YF), C(XF), C(LN));
+  taper(c, 0.20,0.20,2.80,2.80, 9,13, 0.02, C(CTOP), C(CYF), C(CXF), C(LN));
+  for (let k=0;k<3;k++){
+    const yo = 3.04 - k*0.09;
+    prism(c, 0.98,2.94,2.02,yo, k*3.1, k*3.1+3.1, C(CTOP), C(CYF), C(CXF), C(LN));
+  }
+  for (let z=2.4; z<8.6; z+=3.0){
+    fill(c, [P(0.07,2.94,z), P(2.93,2.94,z), P(2.93,2.94,z+0.55), P(0.07,2.94,z+0.55)], C('#c49f66'));
+  }
+
+  /* inner sanctuary (small, peeks above the colonnade roof) */
+  taper(c, 0.86,0.86,2.14,2.14, 13,66, 0.04, C(TOP), C(YF), C(XF), C(LN));
+  prism(c, 0.82,0.82,2.18,2.18, 66,72, C(CTOP), C(CYF), C(CXF), C(LN));
+  faceY(c, 0.90,2.10, 2.14, 58, 65, C(BLUE));
+  faceX(c, 0.90,2.10, 2.14, 58, 65, C('#255c74'));
+
+  /* shadowed interior under the colonnade */
+  faceY(c, 0.30,2.70, 2.52, 13, 60, C(DARK));
+  faceY(c, 0.30,2.70, 2.52, 13, 15, C(DARK2));
+  faceX(c, 0.30,2.52, 2.52, 13, 60, C('#221608'));
+  faceX(c, 0.30,2.52, 2.52, 13, 15, C(DARK2));
+
+  /* front colonnade */
+  for (const gx of [0.34, 0.70, 2.30, 2.66]) tcol(c, gx, 2.98, 13, 58, 5.6, '#f6e3ba', '#c9a26a', '#faecc6');
+  prism(c, 0.20,2.92,1.02,3.0, 58,70, C(CTOP), C(CYF), C(CXF), C(LN));
+  prism(c, 1.98,2.92,2.80,3.0, 58,70, C(CTOP), C(CYF), C(CXF), C(LN));
+  faceY(c, 0.22,1.00, 3.0, 62, 67, C(BLUE));
+  faceY(c, 2.00,2.78, 3.0, 62, 67, C(BLUE));
+
+  /* side colonnade (right) */
+  for (const gy of [0.66, 1.06, 1.46, 1.86]) tcol(c, 2.98, gy, 13, 58, 5.6, '#eed9ab', '#bd9257', '#f0d9a2');
+  prism(c, 2.92,0.40,3.0,2.72, 58,70, C(CYF), C(CYF), C(CXF), C(LN));
+  faceX(c, 0.42,2.70, 3.0, 62, 67, C('#255c74'));
+
+  /* pylon gate: twin tapered towers on the front */
+  for (const [x0,x1] of [[0.96,1.42],[1.58,2.04]]){
+    taper(c, x0,2.46,x1,2.98, 13,96, 0.10, C(GTOP), C(GYF), C(GXF), C(LN));
+    prism(c, x0-0.03,2.42,x1+0.03,3.0, 96,103, C(CTOP), C(CYF), C(CXF), C(LN));
+    faceY(c, x0+0.03,x1-0.03, 2.98, 88, 95, C(BLUE));
+    for (let z=20; z<84; z+=11){
+      fill(c, [P(x0+0.03,2.98,z), P(x1-0.03,2.98,z), P(x1-0.03,2.98,z+0.8), P(x0+0.03,2.98,z+0.8)], C('#c9a26a'));
+    }
+    tpole(c, (x0+x1)/2, 2.72, 102, 124, C(RED));
+  }
+  faceY(c, 1.42,1.58, 2.98, 13, 54, C(DARK));
+  prism(c, 1.40,2.56,1.60,2.99, 54,62, C(CTOP), C(CYF), C(CXF), C(LN));
+  dwing(c, 1.50, 2.99, 58, 12, GOLD);
+  faceY(c, 1.36,1.64, 2.98, 64, 68, C(GOLD));
+
+  /* statues + obelisks in front */
+  tstatue(c, 0.26, 2.99, 13, '#bda37e', '#6b563a');
+  tstatue(c, 2.74, 2.99, 13, '#bda37e', '#6b563a');
+  for (const gx of [0.11, 2.89]){
+    taper(c, gx-0.06,2.93,gx+0.06,3.0, 13,74, 0.012, C('#f9efd2'), C('#e8d6ab'), C('#c9ad7c'), C('#7a5a30'));
+    fill(c, [P(gx-0.06,2.965,74), P(gx+0.06,2.965,74), P(gx,2.965,81)], C(GOLD), C('#a87c22'), 0.6);
+  }
+}
 /* ---------- registries ---------- */
 const ART = {
+  temple:  { w:3, h:3, maxH:150, draw:dTemple },
   house:   { w:1, h:1, maxH:64, variants:2, draw:dHouse },
   market:  { w:2, h:2, maxH:92, draw:dMarket },
   wheat:   { w:2, h:2, maxH:52, draw:dWheat },
@@ -724,6 +837,7 @@ const ART = {
 };
 
 const BUILDINGS = {
+  temple: { name:'معبد المدينة', art:'temple', cost:{}, note:'+12 ساكن · +0.8 ذهب/ث', cap:12, main:true },
   house:  { name:'بيت شعبي',   art:'house',  cost:{gold:60,  wood:25},              note:'+14 ساكن',            cap:14 },
   market: { name:'سوق',        art:'market', cost:{gold:120, wood:50, stone:20},     note:'+1.4 ذهب/ث' },
   wheat:  { name:'مزرعة قمح',  art:'wheat',  cost:{gold:60,  wood:40},              note:'+1.6 طعام/ث' },
@@ -767,13 +881,13 @@ function sprKey(artId, variant, mode){ return artId + '_' + (variant||0) + '_' +
 
 </script>
 <script>
-/* Egypt City v2 - big diorama island, landscape, drag-to-place */
+/* Egypt City v3 - Age-of-Empires style big map, the pharaoh temple as the only building */
 (function(){
 'use strict';
 
-const N = 24;
+const N = 40;
 const MC = { x: 0, y: N*TH/2 };
-const DEPTH = 122;
+const DEPTH = 150;
 const canvas = document.getElementById('scene');
 const ctx = canvas.getContext('2d', { alpha:false });
 let VW = 0, VH = 0, DPR = 1;
@@ -799,9 +913,9 @@ const S = {
 };
 const PROD = {
   house:{}, market:{gold:1.4}, wheat:{food:1.6}, veg:{food:1.2}, cattle:{food:2.2},
-  quarry:{stone:1.1}, wood:{wood:1.2}, mine:{gold:2.2}, dock:{food:1.9}
+  quarry:{stone:1.1}, wood:{wood:1.2}, mine:{gold:2.2}, dock:{food:1.9}, temple:{gold:0.8}
 };
-const LIGHTED = { house:1, market:1, mine:1, dock:1, cattle:1 };
+const LIGHTED = { temple:1, house:1, market:1, mine:1, dock:1, cattle:1 };
 
 /* ---------- terrain ---------- */
 const water = new Uint8Array(N*N);
@@ -867,24 +981,22 @@ function occupantAt(i,j){
 }
 
 /* ---------- seed ---------- */
-function seedCity(){
-  const anchors = [];
-  for (let i=3;i<N-3;i+=2) for (let j=3;j<N-3;j+=2) anchors.push([i,j]);
-  const cx = N*0.62, cy = N*0.50;
-  anchors.sort((a,b) => Math.hypot(a[0]-cx,a[1]-cy) - Math.hypot(b[0]-cx,b[1]-cy));
-  const bigPlan = ['market','wheat','cattle','quarry','wood','mine'];
-  let k = 0;
-  for (const [i,j] of anchors){
-    if (k >= bigPlan.length) break;
-    const id = bigPlan[k], art = ART[BUILDINGS[id].art];
-    if (canPlace(i,j,art.w,art.h)){ addBld(id, i, j, Math.floor(Math.random()*2)); k++; }
+function seedMap(){
+  /* the only building on the map: the pharaoh temple at its heart */
+  const c0 = Math.floor(N/2) - 1;
+  let spot = null;
+  for (let d=0; d<12 && !spot; d++){
+    for (let di=-d; di<=d && !spot; di++) for (let dj=-d; dj<=d && !spot; dj++){
+      if (Math.max(Math.abs(di),Math.abs(dj)) !== d) continue;
+      const i = c0+di, j = c0+dj;
+      if (canPlace(i,j,3,3)) spot = [i,j];
+    }
   }
-  let hn = 0;
-  for (const [i,j] of anchors){
-    if (hn >= 18) break;
-    if (canPlace(i,j,1,1)){ addBld('house', i, j, hn%2); hn++; }
-  }
-  // palms + reeds along both banks
+  if (!spot) spot = [c0, c0];
+  addBld('temple', spot[0], spot[1], 0);
+  const T = { i: spot[0], j: spot[1] };
+
+  /* palms + reeds along both banks */
   for (let r=0;r<N;r++){
     let a=-1,b=-1;
     for (let q=0;q<N;q++) if (water[r*N+q]){ if (a<0) a=q; b=q; }
@@ -893,34 +1005,50 @@ function seedCity(){
     if (r%2===1 && b<N-1) addDecor('palm', r, b+1, 0);
     if (r%3===0 && a>1) addDecor('reeds', r, a-1, 0);
     if (r%4===1 && b<N-2) addDecor('reeds', r, b+2, 0);
-    if (r%5===2 && b<N-3) addDecor('tree', r, b+3, 0);
+    if (r%6===2 && b<N-3) addDecor('tree', r, b+3, 0);
   }
-  // palm clusters
-  for (const [ci,cj] of [[6,10],[15,9],[19,16],[4,17],[12,3]]){
+
+  /* palm clusters across the map */
+  const cl = [[0.26,0.44],[0.63,0.36],[0.78,0.68],[0.18,0.72],[0.48,0.14],[0.36,0.86],[0.86,0.40]];
+  for (const [fx,fy] of cl){
+    const ci = Math.round(fx*N), cj = Math.round(fy*N);
     for (let d=0; d<4; d++){
       const i = ci + (d%2)*2, j = cj + Math.floor(d/2)*2;
-      if (!water[i*N+j]) addDecor(d<2?'palm':'palm2', i, j, 0);
+      if (i>0 && j>0 && i<N && j<N && !water[i*N+j]) addDecor(d<2?'palm':'palm2', i, j, 0);
     }
   }
-  // rocky rim + escarpments
-  const rim = [[1,1],[1,6],[1,12],[1,19],[6,1],[12,1],[19,1],[N-3,N-3],[N-4,3],[3,N-4],[N-6,N-3],[N-3,N-7]];
-  for (const [i,j] of rim) addDecor('rocks', i, j, 0);
-  // scattered desert
-  for (let k2=0;k2<26;k2++){
-    const i = (k2*7+3)%N, j = (k2*11+5)%N;
-    if (water[i*N+j] || occ[i*N+j]>=0) continue;
-    addDecor(['bush','rock','tree'][k2%3], i, j, 0);
+
+  /* a few palms framing the temple */
+  for (const [di,dj] of [[-4,-3],[6,-3],[-3,6],[6,6],[-6,2],[7,3]]){
+    const i = T.i+di, j = T.j+dj;
+    if (i>0 && j>0 && i<N && j<N && !water[i*N+j] && occ[i*N+j]<0) addDecor(di%2?'palm':'palm2', i, j, 0);
   }
-  // boats
-  for (let r=4;r<N-2;r+=5){
+
+  /* rocky rim */
+  const rim = [[1,1],[1,7],[1,14],[1,22],[1,30],[1,37],[7,1],[14,1],[22,1],[30,1],[37,1],
+               [N-3,N-3],[N-4,3],[3,N-4],[N-6,N-3],[N-3,N-7],[N-12,N-3],[N-3,N-14]];
+  for (const [i,j] of rim) addDecor('rocks', i, j, 0);
+
+  /* sparse desert props */
+  let sd = 12345;
+  const rnd = () => { sd = (sd*16807) % 2147483647; return sd/2147483647; };
+  for (let k=0;k<N*1.5;k++){
+    const i = Math.floor(rnd()*N), j = Math.floor(rnd()*N);
+    if (water[i*N+j] || occ[i*N+j]>=0) continue;
+    addDecor(['bush','rock','tree','bush'][k%4], i, j, 0);
+  }
+
+  /* boats on the river */
+  for (let r=4;r<N-2;r+=6){
     let a=-1,b=-1;
     for (let q=0;q<N;q++) if (water[r*N+q]){ if (a<0) a=q; b=q; }
     if (a>=0 && b>a) addDecor('boat', r, Math.floor((a+b)/2), 0, true);
   }
+  return T;
 }
 
 /* ---------- sim ---------- */
-function popCap(){ let c = 8; for (const b of S.blds) if (b.id==='house') c += 14; return c; }
+function popCap(){ let c = 6; for (const b of S.blds){ const d = BUILDINGS[b.id]; if (d && d.cap) c += d.cap; } return c; }
 function tick(dt){
   let gold=0, wood=0, stone=0, food=0;
   for (const b of S.blds){
@@ -1151,7 +1279,7 @@ function render(){
     const c0 = P(N/2, N/2, 0), rr = N*TW*0.62;
     ctx.save();
     ctx.globalCompositeOperation = 'soft-light';
-    ctx.globalAlpha = 0.62*t;
+    ctx.globalAlpha = 0.50*t;
     const wg = ctx.createRadialGradient(c0.x, c0.y - 30, 20, c0.x, c0.y, rr);
     wg.addColorStop(0, 'rgba(255,205,138,0.95)');
     wg.addColorStop(0.5, 'rgba(255,178,96,0.6)');
@@ -1162,7 +1290,7 @@ function render(){
     ctx.restore();
     ctx.save();
     ctx.globalCompositeOperation = 'overlay';
-    ctx.globalAlpha = 0.22*t;
+    ctx.globalAlpha = 0.10*t;
     ctx.fillStyle = 'rgba(30,58,120,1)';
     poly(ctx, [P(-1,-1,0), P(N+1,-1,0), P(N+1,N+1,0), P(-1,N+1,0)]);
     ctx.fill();
@@ -1401,6 +1529,11 @@ canvas.addEventListener('pointerdown', e => {
       if (moved) return;
       const g = gridAt(pressStart.x, pressStart.y - 10);
       const b = occupantAt(Math.floor(g.gx), Math.floor(g.gy));
+      if (b && BUILDINGS[b.id].main){
+        clearPress();
+        toast('ده معبد المدينة — مش بيتنقل');
+        return;
+      }
       if (b){
         longFired = true;
         const art = ART[BUILDINGS[b.id].art];
@@ -1505,11 +1638,15 @@ function boot(){
   sandPat = ctx.createPattern(sandCv, 'repeat');
   buildTerrain();
   bakeAll();
-  seedCity();
+  const T = seedMap();
   buildCards();
   renderNightBtn();
   updateHud();
-  cam.s = fitScale()*1.16; cam.x = 0; cam.y = 0;
+  cam.s = Math.max(fitScale()*2.2, 0.70);
+  const tp = P(T.i + 1.5, T.j + 1.5, 0);
+  cam.x = -(tp.x - MC.x)*cam.s;
+  cam.y = -(tp.y - MC.y)*cam.s + 34;
+  clampCam();
   document.getElementById('boot').classList.add('off');
   const q = new URLSearchParams(location.search);
   if (q.has('night')){ nightTarget = 1; nightT = 1; renderNightBtn(); }
