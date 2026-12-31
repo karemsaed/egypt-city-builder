@@ -3,147 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#1b1208">
+<meta name="theme-color" content="#0b0f16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Egypt City · العصر الفرعوني</title>
 <style>
+  :root{
+    --panel: rgba(14,18,26,.74);
+    --panel-2: rgba(22,28,38,.86);
+    --line: rgba(255,255,255,.10);
+    --line-2: rgba(255,255,255,.16);
+    --txt: #eaf0f8;
+    --dim: #93a0b4;
+    --amber: #f2b95c;
+    --amber-2: #e29a2f;
+    --green: #6fcf8f;
+  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:#1b1208;
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0f16;
     font-family:"Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
-    color:#f7e7c4;user-select:none;-webkit-user-select:none;touch-action:none}
+    color:var(--txt);user-select:none;-webkit-user-select:none;touch-action:none;
+    -webkit-font-smoothing:antialiased}
   #scene{position:fixed;inset:0;width:100%;height:100%;display:block}
 
-  /* ---------- top HUD ---------- */
-  #hud{position:fixed;top:0;left:0;right:0;z-index:6;padding:calc(7px + env(safe-area-inset-top)) 8px 0;
-    display:flex;flex-direction:column;gap:6px;pointer-events:none}
-  .row1{display:flex;align-items:center;gap:8px;justify-content:space-between}
-  #title{display:flex;align-items:center;gap:7px;background:linear-gradient(#3d2a16f2,#241608f2);
-    border:1px solid #d6a95655;border-radius:12px;padding:5px 11px;font-size:12.5px;font-weight:800;
-    color:#f6e6bd;letter-spacing:.2px;box-shadow:0 3px 12px #0006}
-  #title .dot{width:7px;height:7px;border-radius:50%;background:#e8c05a;box-shadow:0 0 8px #e8c05a}
-  #title span{opacity:.72;font-weight:700}
-  #nightBtn{pointer-events:auto;display:flex;align-items:center;gap:6px;
-    background:linear-gradient(#3d2a16f2,#241608f2);border:1px solid #d6a95655;border-radius:12px;
-    padding:6px 12px;font-size:12.5px;font-weight:800;color:#f6e6bd;font-family:inherit;cursor:pointer;
-    box-shadow:0 3px 12px #0006}
+  /* ---------- top bar ---------- */
+  #topbar{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:10px;
+    padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));
+    pointer-events:none}
+  #brand{display:flex;align-items:baseline;gap:7px;flex:0 0 auto;pointer-events:auto;
+    background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:13px;padding:7px 13px;box-shadow:0 8px 24px #0006}
+  #brand b{font-size:13.5px;font-weight:800;letter-spacing:.2px}
+  #brand span{font-size:10.5px;color:var(--dim);font-weight:600}
+  #res{display:flex;gap:6px;flex:1 1 auto;overflow-x:auto;scrollbar-width:none;pointer-events:auto;
+    justify-content:center;padding:2px 0}
+  #res::-webkit-scrollbar{display:none}
+  .chip{display:flex;align-items:center;gap:5px;flex:0 0 auto;
+    background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:0 6px 18px #0005}
+  .chip .ic{width:16px;height:16px;display:block;flex:0 0 auto;opacity:.95}
+  .chip .ic svg{width:100%;height:100%;display:block}
+  .chip b{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+  .chip.warn{border-color:#e2603f88;color:#ffd0c0}
+  .chip.warn b{color:#ffb59c}
+  .chip.bump b{animation:bump .4s ease-out}
+  @keyframes bump{0%{color:var(--green);transform:scale(1.12)}100%{color:var(--txt);transform:scale(1)}}
+
+  #nightBtn{flex:0 0 auto;pointer-events:auto;display:flex;align-items:center;gap:7px;font-family:inherit;
+    background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:13px;padding:8px 13px;color:var(--txt);
+    font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px #0006;transition:transform .1s}
   #nightBtn:active{transform:scale(.96)}
   #nightBtn svg{width:15px;height:15px;display:block}
 
-  #res{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;pointer-events:auto;
-    padding-bottom:2px;-webkit-overflow-scrolling:touch}
-  #res::-webkit-scrollbar{display:none}
-  .chip{display:flex;align-items:center;gap:4px;flex:0 0 auto;
-    background:linear-gradient(#3b2716ee,#261708ee);border:1px solid #d6a95644;border-radius:11px;
-    padding:4px 7px 4px 8px;font-size:11.5px;font-weight:800;color:#f6e6bd;
-    box-shadow:0 2px 8px #0005;transition:border-color .2s}
-  .chip .ic{width:15px;height:15px;display:block;flex:0 0 auto}
-  .chip .ic svg{width:100%;height:100%;display:block}
-  .chip b{font-variant-numeric:tabular-nums;min-width:22px;text-align:center;letter-spacing:.2px}
-  .chip.warn{border-color:#e2603f;color:#ffc9b6;animation:pulse 1s infinite}
-  @keyframes pulse{50%{border-color:#ff9a72}}
-  .chip.up{animation:up .35s ease-out}
-  @keyframes up{0%{color:#b6f08a}100%{color:#f6e6bd}}
-
-  /* ---------- bottom ---------- */
-  #bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;
-    padding:0 12px calc(13px + env(safe-area-inset-bottom));
-    display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none}
+  /* ---------- bottom dock ---------- */
+  #dock{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));
+    z-index:6;display:flex;align-items:center;gap:9px;pointer-events:none}
   #buildBtn{pointer-events:auto;display:flex;align-items:center;gap:9px;font-family:inherit;
-    background:linear-gradient(#f7d782,#dca63c 60%,#c68f2c);color:#2a1a08;border:0;
-    border-radius:17px;padding:13px 22px 13px 18px;font-size:17px;font-weight:900;letter-spacing:.3px;
-    box-shadow:0 6px 0 #7d5416,0 10px 24px #0007,inset 0 1px 0 #fff8d2a0;cursor:pointer;
-    transform:translateY(0);transition:transform .08s}
-  #buildBtn:active{transform:translateY(3px);box-shadow:0 3px 0 #7d5416,0 6px 16px #0007}
-  #buildBtn svg{width:20px;height:20px;display:block}
-  #helpBtn{pointer-events:auto;width:38px;height:38px;border-radius:50%;font-family:inherit;
-    background:linear-gradient(#3d2a16ee,#241608ee);border:1px solid #d6a95655;color:#f6e6bd;
-    font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 3px 12px #0006}
+    background:linear-gradient(180deg,#ffcd7a,#e8a33c);color:#241503;border:0;border-radius:15px;
+    padding:12px 20px;font-size:15px;font-weight:900;letter-spacing:.2px;cursor:pointer;
+    box-shadow:0 10px 26px rgba(226,154,47,.34),0 2px 0 #a86f16 inset,0 -2px 0 #b87b1c inset;
+    transition:transform .1s}
+  #buildBtn:active{transform:scale(.97)}
+  #buildBtn svg{width:19px;height:19px;display:block}
+  #helpBtn{pointer-events:auto;width:40px;height:40px;border-radius:50%;font-family:inherit;font-size:15px;
+    font-weight:900;background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);
+    color:var(--txt);cursor:pointer;box-shadow:0 8px 24px #0006}
 
-  #hint{position:fixed;left:50%;transform:translateX(-50%) translateY(8px);
-    bottom:calc(86px + env(safe-area-inset-bottom));z-index:7;display:none;align-items:center;gap:9px;
-    background:linear-gradient(#4a3018f2,#2a1a0bf2);border:1px solid #e8c05a66;border-radius:13px;
-    padding:8px 12px;font-size:12.5px;font-weight:700;color:#f8ecc9;white-space:nowrap;
-    box-shadow:0 8px 24px #0007;opacity:0;transition:opacity .2s,transform .2s}
-  #hint.show{display:flex;opacity:1;transform:translateX(-50%) translateY(0)}
-  #hint b{color:#ffd97a}
-  #hint .x{pointer-events:auto;background:#00000040;border:1px solid #ffffff22;color:#f8ecc9;
-    border-radius:8px;width:22px;height:22px;font-size:13px;line-height:1;cursor:pointer;font-family:inherit}
+  /* ---------- confirm bar ---------- */
+  #confirm{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+    z-index:7;display:flex;align-items:center;gap:8px;opacity:0;pointer-events:none;
+    transition:opacity .18s,transform .18s}
+  #confirm.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  #confirm .box{display:flex;align-items:center;gap:8px;background:var(--panel-2);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line-2);
+    border-radius:15px;padding:7px;box-shadow:0 14px 40px #000a}
+  #okBtn{font-family:inherit;border:0;border-radius:11px;padding:11px 18px;font-size:13.5px;font-weight:900;
+    background:linear-gradient(180deg,#8ce0a6,#4fbf78);color:#06240f;cursor:pointer;display:flex;align-items:center;gap:7px}
+  #okBtn:disabled{background:rgba(255,255,255,.10);color:#7d8798;cursor:default}
+  #okBtn svg{width:15px;height:15px;display:block}
+  #cancelBtn{font-family:inherit;border:1px solid var(--line);border-radius:11px;padding:11px 15px;font-size:13px;
+    font-weight:800;background:rgba(255,255,255,.05);color:var(--txt);cursor:pointer}
 
   /* ---------- sheet ---------- */
-  #scrim{position:fixed;inset:0;background:#0a0603aa;z-index:8;opacity:0;pointer-events:none;transition:opacity .25s}
+  #scrim{position:fixed;inset:0;background:#05080d99;z-index:8;opacity:0;pointer-events:none;transition:opacity .22s}
   #scrim.on{opacity:1;pointer-events:auto}
-  #sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;max-height:68vh;display:flex;flex-direction:column;
-    background:linear-gradient(#3f2a15,#22150a 60%,#1a1006);
-    border-top:2px solid #d6a95677;border-radius:20px 20px 0 0;
-    box-shadow:0 -12px 40px #000a;transform:translateY(105%);
-    transition:transform .3s cubic-bezier(.2,.85,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+  #sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;
+    background:linear-gradient(180deg,rgba(20,26,36,.96),rgba(12,16,24,.98));
+    border-top:1px solid var(--line-2);border-radius:20px 20px 0 0;
+    box-shadow:0 -18px 50px #000a;transform:translateY(110%);
+    transition:transform .28s cubic-bezier(.2,.85,.2,1);padding-bottom:env(safe-area-inset-bottom)}
   #sheet.open{transform:none}
-  .grab{width:42px;height:4px;border-radius:3px;background:#ffffff2e;margin:8px auto 0}
-  .sheetHead{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 4px}
-  .sheetHead h2{margin:0;font-size:15px;font-weight:900;color:#ffd97a}
-  .sheetHead .sub{font-size:11px;opacity:.6;font-weight:700;margin-top:2px}
-  .sheetHead .x{background:#0000003d;border:1px solid #ffffff26;color:#f8ecc9;border-radius:10px;
-    width:30px;height:30px;font-size:16px;line-height:1;font-family:inherit;cursor:pointer}
-  .cards{overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;
-    padding:6px 12px 18px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-  @media(min-width:640px){.cards{grid-template-columns:repeat(4,1fr)}}
-  @media(min-width:1000px){.cards{grid-template-columns:repeat(5,1fr)}}
-  .card{position:relative;background:linear-gradient(#4d3118,#31200f);border:1px solid #d6a9563d;
-    border-radius:14px;padding:5px 5px 7px;display:flex;flex-direction:column;align-items:stretch;
-    cursor:pointer;font-family:inherit;color:inherit;transition:border-color .15s,transform .08s,opacity .15s}
+  .grab{width:40px;height:4px;border-radius:3px;background:#ffffff26;margin:8px auto 0}
+  .sheetHead{display:flex;align-items:center;justify-content:space-between;padding:7px 16px 5px}
+  .sheetHead h2{margin:0;font-size:14.5px;font-weight:900;letter-spacing:.2px}
+  .sheetHead .sub{font-size:10.5px;color:var(--dim);font-weight:600;margin-top:2px}
+  .sheetHead .x{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--txt);
+    border-radius:10px;width:30px;height:30px;font-size:15px;line-height:1;font-family:inherit;cursor:pointer}
+  .cards{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding:8px 14px 14px;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .cards::-webkit-scrollbar{display:none}
+  .card{flex:0 0 132px;scroll-snap-align:center;position:relative;font-family:inherit;color:inherit;
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+    border:1px solid var(--line);border-radius:16px;padding:6px 6px 8px;display:flex;flex-direction:column;
+    align-items:stretch;cursor:pointer;transition:border-color .15s,transform .1s,opacity .15s;
+    box-shadow:0 6px 18px #0004}
   .card:active{transform:scale(.975)}
-  .card .art{height:70px;border-radius:9px;overflow:hidden;
-    background:radial-gradient(60% 70% at 50% 62%,#c9a46855,#0000)}
+  .card .art{height:62px;border-radius:11px;overflow:hidden;
+    background:radial-gradient(70% 80% at 50% 65%,rgba(242,185,92,.13),transparent 70%)}
   .card .art canvas{width:100%;height:100%;display:block}
-  .card .nm{font-size:12px;font-weight:900;text-align:center;margin-top:3px;color:#fbeecb;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .card .cost{display:flex;justify-content:center;gap:6px;font-size:10px;font-weight:800;margin-top:1px;
-    color:#e8d3a4;opacity:.92;flex-wrap:wrap}
+  .card .nm{font-size:11.5px;font-weight:800;text-align:center;margin-top:4px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .card .cost{display:flex;justify-content:center;gap:7px;font-size:9.5px;font-weight:800;margin-top:2px;color:#cfd8e6}
   .card .cost i{font-style:normal;display:flex;align-items:center;gap:2px}
-  .card .cost i svg{width:11px;height:11px;display:block}
+  .card .cost i svg{width:10px;height:10px;display:block}
   .card .cost i.no{color:#ff9b7a}
-  .card .pr{font-size:9.5px;text-align:center;color:#9fd68a;margin-top:2px;font-weight:700;opacity:.9}
-  .card.poor{opacity:.55}
-  .card.sel{border-color:#f0c96a;box-shadow:0 0 0 2px #f0c96a55,0 0 20px #f0c96a2e}
-  .card.sel:after{content:"✓";position:absolute;top:6px;left:8px;color:#2a1a08;background:#f0c96a;
-    border-radius:50%;width:17px;height:17px;font-size:11px;font-weight:900;display:flex;
+  .card .pr{font-size:9px;text-align:center;color:var(--green);margin-top:3px;font-weight:700}
+  .card.poor{opacity:.45}
+  .card.sel{border-color:rgba(242,185,92,.85);box-shadow:0 0 0 2px rgba(242,185,92,.28),0 10px 26px #0006}
+  .card.sel:after{content:"✓";position:absolute;top:5px;left:6px;color:#241503;background:var(--amber);
+    border-radius:50%;width:16px;height:16px;font-size:10px;font-weight:900;display:flex;
     align-items:center;justify-content:center}
 
-  /* ---------- toast ---------- */
-  #toast{position:fixed;left:50%;top:24%;transform:translate(-50%,-50%) scale(.94);z-index:12;
-    background:#2a1a0bf0;border:1px solid #e8c05a77;color:#ffe9b8;border-radius:13px;
-    padding:10px 16px;font-size:13px;font-weight:800;box-shadow:0 10px 30px #0009;
-    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;max-width:88vw;
-    text-align:center}
+  /* ---------- rotate ---------- */
+  #rotate{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:16px;background:#0b0f16f2;text-align:center;padding:24px}
+  #rotate.on{display:flex}
+  #rotate .ph{width:36px;height:58px;border-radius:10px;border:2.5px solid #ffffff5c;position:relative;
+    animation:rot 2.6s ease-in-out infinite;margin:8px 0}
+  #rotate .ph::after{content:'';position:absolute;left:50%;top:5px;transform:translateX(-50%);
+    width:13px;height:2px;border-radius:2px;background:#ffffff5c}
+  #rotate .ph::before{content:'';position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+    width:5px;height:5px;border-radius:50%;border:1.5px solid #ffffff5c}
+  @keyframes rot{0%,35%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
+  #rotate p{margin:0;font-size:14px;font-weight:800}
+  #rotate small{color:var(--dim);font-size:11.5px;font-weight:600}
+  #rotate button{font-family:inherit;background:rgba(255,255,255,.08);border:1px solid var(--line);
+    color:var(--txt);border-radius:11px;padding:9px 16px;font-size:12px;font-weight:800;cursor:pointer}
+
+  #toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.96);z-index:12;
+    background:rgba(14,18,26,.94);border:1px solid var(--line-2);color:var(--txt);border-radius:13px;
+    padding:10px 16px;font-size:12.5px;font-weight:700;box-shadow:0 14px 40px #000a;
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap;max-width:92vw;text-align:center}
   #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
   #boot{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
-    background:#1b1208;color:#e8c05a;font-weight:900;font-size:15px;letter-spacing:1px}
-  #boot.off{opacity:0;pointer-events:none;transition:opacity .4s}
+    background:#0b0f16;color:var(--amber);font-weight:800;font-size:14px;letter-spacing:.6px}
+  #boot.off{opacity:0;pointer-events:none;transition:opacity .35s}
+
+  @media (max-height:430px){
+    #brand b{font-size:12px} #brand span{display:none}
+    .chip{padding:5px 8px} .chip b{font-size:11.5px}
+    .card{flex:0 0 118px} .card .art{height:52px}
+    #buildBtn{padding:10px 16px;font-size:14px}
+  }
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
 
-<div id="hud">
-  <div class="row1">
-    <div id="title"><span class="dot"></span>Egypt City <span>· العصر الفرعوني</span></div>
-    <button id="nightBtn" aria-label="تبديل الليل والنهار"></button>
-  </div>
+<div id="topbar">
+  <div id="brand"><b>Egypt City</b><span>العصر الفرعوني</span></div>
   <div id="res"></div>
+  <button id="nightBtn" aria-label="تبديل الليل والنهار"></button>
 </div>
 
-<div id="hint">
-  <span id="hintTxt"></span>
-  <button class="x" id="hintX" aria-label="إلغاء">✕</button>
-</div>
-
-<div id="bottom">
+<div id="dock">
   <button id="helpBtn" aria-label="مساعدة">؟</button>
   <button id="buildBtn">
-    <svg viewBox="0 0 24 24" fill="none"><path d="M3 20h18M6 20V9l6-4 6 4v11M10 20v-5h4v5" stroke="#2a1a08" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 24 24" fill="none"><path d="M4 20h16M6.5 20V9.5L12 5.5l5.5 4V20M10 20v-4.5h4V20" stroke="#241503" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
     إنشاء
   </button>
+</div>
+
+<div id="confirm">
+  <div class="box">
+    <button id="okBtn"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#06240f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>ابنِ هنا</button>
+    <button id="cancelBtn">إلغاء</button>
+  </div>
 </div>
 
 <div id="scrim"></div>
@@ -152,18 +188,25 @@
   <div class="sheetHead">
     <div>
       <h2>إنشاء مبنى</h2>
-      <div class="sub">اختار مبنى وبعدين اضغط على الأرض</div>
+      <div class="sub">اختار مبنى، حرّك إيدك على الأرض، وبعدين «ابنِ هنا»</div>
     </div>
     <button class="x" id="sheetX" aria-label="إغلاق">✕</button>
   </div>
   <div class="cards" id="cards"></div>
 </div>
 
+<div id="rotate">
+  <div class="ph"></div>
+  <p>لفّ الموبايل بالعرض</p>
+  <small>اللعبة مصممة بالعرض عشان تشوف المدينة كلها</small>
+  <button id="rotateSkip">كمّل كده</button>
+</div>
+
 <div id="toast"></div>
 <div id="boot">جاري تحميل Egypt City…</div>
 
 <script>
-window.onerror=function(m,src,l,c,e){var t='ERR: '+m+' @'+(src||'').split('/').pop()+':'+l+':'+c;document.title=t;var b=document.getElementById('boot');if(b){b.classList.remove('off');b.textContent=t;b.style.fontSize='11px';b.style.padding='12px';b.style.textAlign='center';b.style.whiteSpace='pre-wrap';}};
+window.onerror=function(m,src,l,c){var t='ERR: '+m+' @'+(src||'').split('/').pop()+':'+l;document.title=t;var b=document.getElementById('boot');if(b){b.classList.remove('off');b.textContent=t;b.style.fontSize='11px';b.style.padding='12px';b.style.textAlign='center';}};
 </script>
 <script>
 /* Egypt City - isometric art engine (all shapes drawn in code, no external assets) */
@@ -184,14 +227,14 @@ function C(hex, t){
   const key = hex + '|' + t.toFixed(2);
   let v = _cc.get(key); if (v) return v;
   const [r,g,b] = _hx(hex);
-  const nr = r*0.30 + 9, ng = g*0.34 + 12, nb = b*0.54 + 28;
+  const nr = r*0.66 + 12, ng = g*0.69 + 14, nb = b*0.86 + 26;
   v = 'rgb(' + Math.round(r+(nr-r)*t) + ',' + Math.round(g+(ng-g)*t) + ',' + Math.round(b+(nb-b)*t) + ')';
   _cc.set(key, v); return v;
 }
 function CA(hex, a, t){
   if (t === undefined) t = NT;
   const [r,g,b] = _hx(hex);
-  const nr = r*0.30 + 9, ng = g*0.34 + 12, nb = b*0.54 + 28;
+  const nr = r*0.66 + 12, ng = g*0.69 + 14, nb = b*0.86 + 26;
   return 'rgba(' + Math.round(r+(nr-r)*t) + ',' + Math.round(g+(ng-g)*t) + ',' + Math.round(b+(nb-b)*t) + ',' + a + ')';
 }
 function lit(hex, a){
@@ -612,31 +655,6 @@ function dMine(c){
   c.restore();
 }
 
-function dCamp(c){
-  shadow(c, 0.06,0.06,1.94,1.94, 0.18);
-  fill(c, [P(0.06,0.06,1), P(1.94,0.06,1), P(1.94,1.94,1), P(0.06,1.94,1)], C('#d6bd8b'), C('#a88a58'), 0.7);
-  tent(c, 0.14, 0.16, 0.62, 30);
-  tent(c, 0.9, 0.14, 0.66, 33);
-  tent(c, 0.16, 0.92, 0.6, 28);
-  flag(c, 1.78, 0.2, 0, 34, '#b8402f');
-  flag(c, 1.78, 0.52, 0, 30, '#b8402f');
-  flag(c, 0.08, 1.72, 0, 32, '#b8402f');
-  c.strokeStyle = C('#6b4a26'); c.lineWidth = 1.5;
-  for (let i=0;i<5;i++){
-    const a = P(1.35 + i*0.06, 1.4, 0), b = P(1.3 + i*0.06, 1.44, 24);
-    c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke();
-  }
-  soldier(c, 0.92, 1.62, 1);
-  soldier(c, 1.16, 1.5, 1);
-  soldier(c, 1.4, 1.66, 1);
-  soldier(c, 0.72, 1.2, 1);
-  for (let i=0;i<7;i++){
-    const p = P(0.1 + i*0.28, 1.9, 0);
-    c.fillStyle = C('#8a6640'); c.fillRect(p.x-1.6, p.y-13, 3.2, 13);
-    c.beginPath(); c.moveTo(p.x-1.6,p.y-13); c.lineTo(p.x,p.y-17); c.lineTo(p.x+1.6,p.y-13); c.fill();
-  }
-}
-
 function dDock(c){
   fill(c, [P(0.06,0.06,1), P(1.94,0.06,1), P(1.94,1.94,1), P(0.06,1.94,1)], C('#d6bd8b'), C('#a88a58'), 0.7);
   boat(c, 1.5, 1.62, 1.05, true);
@@ -662,6 +680,25 @@ function decoPalm(c){ palm(c, 0.5, 0.55, 62, 0.5, 1); }
 function decoPalm2(c){ palm(c, 0.45, 0.6, 50, -0.6, 2); }
 function decoTree(c){ tree(c, 0.5, 0.55, 1.1); }
 function decoRock(c){ rock(c, 0.5, 0.55, 1.2, '#a89a80'); rock(c, 0.65, 0.62, 0.7, '#b5a68a'); }
+function decoRocks(c){
+  const b = P(1,1,0);
+  rock(c, 0.7, 0.9, 1.6, '#bda887');
+  rock(c, 1.25, 1.15, 1.35, '#a8926f');
+  rock(c, 1.0, 1.4, 1.0, '#c9b492');
+  c.strokeStyle = C('#8a7455'); c.lineWidth = 1.2;
+  for (const dy of [8, 15, 22]){
+    const a = P(0.55, 1.0, dy), bb = P(1.5, 1.0, dy);
+    c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(bb.x, bb.y); c.stroke();
+  }
+}
+function decoReeds(c){
+  const b = P(0.5,0.55,0);
+  c.strokeStyle = C('#4f7a34'); c.lineWidth = 1.6;
+  for (let i=0;i<7;i++){
+    const dx = (i-3)*2.6, h = 12 + (i%3)*4;
+    c.beginPath(); c.moveTo(b.x+dx, b.y); c.quadraticCurveTo(b.x+dx-2, b.y-h*0.6, b.x+dx-3, b.y-h); c.stroke();
+  }
+}
 function decoBoat(c){ boat(c, 0.5, 0.58, 1.15, true); }
 function decoBush(c){ bush(c, 0.45, 0.55, 1.1); bush(c, 0.6, 0.6, 0.8); }
 
@@ -675,14 +712,15 @@ const ART = {
   quarry:  { w:2, h:2, maxH:80, draw:dQuarry },
   wood:    { w:2, h:2, maxH:86, draw:dWood },
   mine:    { w:2, h:2, maxH:78, draw:dMine },
-  camp:    { w:2, h:2, maxH:78, draw:dCamp },
   dock:    { w:2, h:2, maxH:62, draw:dDock },
   palm:    { w:1, h:1, maxH:78, draw:decoPalm },
   palm2:   { w:1, h:1, maxH:66, draw:decoPalm2 },
   tree:    { w:1, h:1, maxH:60, draw:decoTree },
   rock:    { w:1, h:1, maxH:26, draw:decoRock },
   bush:    { w:1, h:1, maxH:22, draw:decoBush },
-  boat:    { w:1, h:1, maxH:44, draw:decoBoat }
+  boat:    { w:1, h:1, maxH:44, draw:decoBoat },
+  rocks:   { w:2, h:2, maxH:52, draw:decoRocks },
+  reeds:   { w:1, h:1, maxH:26, draw:decoReeds }
 };
 
 const BUILDINGS = {
@@ -694,10 +732,9 @@ const BUILDINGS = {
   quarry: { name:'محجر',       art:'quarry', cost:{gold:90,  wood:40},              note:'+1.1 صخر/ث' },
   wood:   { name:'حطّاب',      art:'wood',   cost:{gold:80,  wood:20},              note:'+1.2 حطب/ث' },
   mine:   { name:'منجم ذهب',   art:'mine',   cost:{gold:180, wood:70, stone:50},    note:'+2.2 ذهب/ث' },
-  camp:   { name:'معسكر جيش',  art:'camp',   cost:{gold:140, wood:70, stone:30},    note:'+0.3 جيش/ث' },
   dock:   { name:'ميناء صيد',  art:'dock',   cost:{gold:100, wood:70},              note:'+1.9 طعام/ث', water:true }
 };
-const ORDER = ['house','market','wheat','veg','cattle','quarry','wood','mine','camp','dock'];
+const ORDER = ['house','market','wheat','veg','cattle','quarry','wood','mine','dock'];
 
 /* ---------- sprite baking ---------- */
 const SPR = {};
@@ -730,18 +767,17 @@ function sprKey(artId, variant, mode){ return artId + '_' + (variant||0) + '_' +
 
 </script>
 <script>
-/* Egypt City - playable prototype: sim, render, input, UI */
+/* Egypt City v2 - big diorama island, landscape, drag-to-place */
 (function(){
 'use strict';
 
-const N = 16;
+const N = 24;
 const MC = { x: 0, y: N*TH/2 };
+const DEPTH = 122;
 const canvas = document.getElementById('scene');
 const ctx = canvas.getContext('2d', { alpha:false });
-let VW = 0, VH = 0, DPR = 1, horizonY = 160;
-const cam = { s: 0.6, x: 0, y: 0 };
-
-/* ---------- colour mix (screen-space sky) ---------- */
+let VW = 0, VH = 0, DPR = 1;
+const cam = { s: 0.45, x: 0, y: 0 };
 const _mx = new Map();
 function mix(a, b, t){
   const k = a + b + t.toFixed(2);
@@ -753,28 +789,39 @@ function mix(a, b, t){
 
 /* ---------- state ---------- */
 const S = {
-  gold: 900, wood: 520, stone: 320, food: 480, pop: 8, army: 0,
-  blds: [], decor: [], sel: null, hover: null, floats: [], t: 0
+  gold: 900, wood: 520, stone: 320, food: 480, pop: 10,
+  blds: [], decor: [], floats: [],
+  mode: 'idle',            // idle | build | move
+  sel: null,               // building id being built
+  ghost: null,             // {i,j,ok}
+  moving: null,            // {id,v,i0,j0,art}
+  hover: null
 };
 const PROD = {
   house:{}, market:{gold:1.4}, wheat:{food:1.6}, veg:{food:1.2}, cattle:{food:2.2},
-  quarry:{stone:1.1}, wood:{wood:1.2}, mine:{gold:2.2}, camp:{army:0.3, food:-0.9}, dock:{food:1.9}
+  quarry:{stone:1.1}, wood:{wood:1.2}, mine:{gold:2.2}, dock:{food:1.9}
 };
-const LIGHTED = { house:1, market:1, camp:1, mine:1, dock:1, cattle:1 };
+const LIGHTED = { house:1, market:1, mine:1, dock:1, cattle:1 };
 
 /* ---------- terrain ---------- */
 const water = new Uint8Array(N*N);
+const bank = new Uint8Array(N*N);
 const occ = new Int16Array(N*N).fill(-1);
-function riverC(r){ return 2.2 + 0.42*r + Math.sin(r*0.5)*0.6; }
+function riverC(r){ return 3.4 + 0.30*r + Math.sin(r*0.42)*2.4 + Math.sin(r*0.15+1.1)*2.2; }
+function riverW(r){ return 1.55 + 0.45*Math.sin(r*0.33+0.7); }
 function buildTerrain(){
   for (let r=0;r<N;r++){
-    const c = riverC(r);
+    const c = riverC(r), w = riverW(r);
     for (let q=0;q<N;q++){
-      if (Math.abs(q+0.5 - c) < 1.70) water[r*N+q] = 1;
+      if (Math.abs(q+0.5 - c) < w) water[r*N+q] = 1;
     }
   }
+  for (let r=0;r<N;r++) for (let q=0;q<N;q++){
+    if (water[r*N+q]) continue;
+    if (isWater(r-1,q)||isWater(r+1,q)||isWater(r,q-1)||isWater(r,q+1)) bank[r*N+q] = 1;
+  }
 }
-function isWater(i,j){ return i<0||j<0||i>=N||j>=N ? false : water[i*N+j]===1; }
+function isWater(i,j){ return (i<0||j<0||i>=N||j>=N) ? false : water[i*N+j]===1; }
 function canPlace(i,j,w,h){
   if (i<0||j<0||i+h>N||j+w>N) return false;
   for (let a=0;a<h;a++) for (let b=0;b<w;b++){
@@ -791,227 +838,214 @@ function nearWater(i,j,w,h){
   return false;
 }
 
-/* ---------- entity helpers ---------- */
+/* ---------- entities ---------- */
 function addBld(id, i, j, v){
   const art = ART[BUILDINGS[id].art];
   if (!canPlace(i,j,art.w,art.h)) return false;
   for (let a=0;a<art.h;a++) for (let b=0;b<art.w;b++) occ[(i+a)*N + (j+b)] = S.blds.length;
-  S.blds.push({ id, i, j, v: v||0, t: 0 });
+  S.blds.push({ id, i, j, v: v||0 });
   return true;
 }
 function addDecor(artId, i, j, v, wet, far){
   const art = ART[artId];
   if (!far && (i<0||j<0||i+art.h>N||j+art.w>N)) return;
-  if (far && (i<-7||j<-7||i>N+7||j>N+7)) return;
-  if (wet){ if (!water[i*N+j]) return; }
-  else if (far){ S.decor.push({ id: artId, i, j, v: v||0 }); return; }
-  else if (water[i*N+j] || occ[i*N+j] >= 0) return;
+  if (wet){ if (!isWater(i,j)) return; }
+  else if (water[i*N+j]) return;
   S.decor.push({ id: artId, i, j, v: v||0 });
 }
-
-function bankCols(r){
-  let a = -1, b = -1;
-  for (let j=0;j<N;j++) if (water[r*N+j]){ if (a < 0) a = j; b = j; }
-  return [a, b];
+function clearOcc(){
+  occ.fill(-1);
+  S.blds.forEach((b,k) => {
+    const art = ART[BUILDINGS[b.id].art];
+    for (let a=0;a<art.h;a++) for (let bb=0;bb<art.w;bb++) occ[(b.i+a)*N + (b.j+bb)] = k;
+  });
 }
+function occupantAt(i,j){
+  if (i<0||j<0||i>=N||j>=N) return null;
+  const k = occ[i*N+j];
+  return k >= 0 ? S.blds[k] : null;
+}
+
+/* ---------- seed ---------- */
 function seedCity(){
-  addBld('market', 7, 11);
-  addBld('wheat', 7, 14);
-  addBld('cattle', 10, 10);
-  addBld('wood', 13, 1);
-  addBld('quarry', 12, 10);
-  const houses = [[7,10],[8,10],[10,13],[11,13],[10,14],[11,14]];
-  houses.forEach(([i,j],k) => addBld('house', i, j, k%2));
-  // palms + greenery on both banks
+  const anchors = [];
+  for (let i=3;i<N-3;i+=2) for (let j=3;j<N-3;j+=2) anchors.push([i,j]);
+  const cx = N*0.62, cy = N*0.50;
+  anchors.sort((a,b) => Math.hypot(a[0]-cx,a[1]-cy) - Math.hypot(b[0]-cx,b[1]-cy));
+  const bigPlan = ['market','wheat','cattle','quarry','wood','mine'];
+  let k = 0;
+  for (const [i,j] of anchors){
+    if (k >= bigPlan.length) break;
+    const id = bigPlan[k], art = ART[BUILDINGS[id].art];
+    if (canPlace(i,j,art.w,art.h)){ addBld(id, i, j, Math.floor(Math.random()*2)); k++; }
+  }
+  let hn = 0;
+  for (const [i,j] of anchors){
+    if (hn >= 18) break;
+    if (canPlace(i,j,1,1)){ addBld('house', i, j, hn%2); hn++; }
+  }
+  // palms + reeds along both banks
   for (let r=0;r<N;r++){
-    const [a,b] = bankCols(r);
+    let a=-1,b=-1;
+    for (let q=0;q<N;q++) if (water[r*N+q]){ if (a<0) a=q; b=q; }
     if (a < 0) continue;
-    if (r%2===0) addDecor(r%3===0 ? 'palm' : 'palm2', r, a-1, 0);
-    if (r%2===1) addDecor('palm', r, b+1, 0);
-    if (r%5===2) addDecor('bush', r, a-2, 0);
-    if (r%5===3) addDecor('tree', r, b+2, 0);
+    if (r%2===0 && a>0) addDecor(r%3===0?'palm':'palm2', r, a-1, 0);
+    if (r%2===1 && b<N-1) addDecor('palm', r, b+1, 0);
+    if (r%3===0 && a>1) addDecor('reeds', r, a-1, 0);
+    if (r%4===1 && b<N-2) addDecor('reeds', r, b+2, 0);
+    if (r%5===2 && b<N-3) addDecor('tree', r, b+3, 0);
   }
-  // boats on the Nile
-  for (let r=2;r<N;r+=4){
-    const [a,b] = bankCols(r);
-    if (a >= 0) addDecor('boat', r, Math.floor((a+b)/2), 0, true);
+  // palm clusters
+  for (const [ci,cj] of [[6,10],[15,9],[19,16],[4,17],[12,3]]){
+    for (let d=0; d<4; d++){
+      const i = ci + (d%2)*2, j = cj + Math.floor(d/2)*2;
+      if (!water[i*N+j]) addDecor(d<2?'palm':'palm2', i, j, 0);
+    }
   }
-  // desert beyond the plot: the river keeps going, palms line its banks
-  for (let r=-6;r<=N+6;r++){
-    if (r >= 0 && r < N) continue;
-    const c = riverC(r);
-    if (r % 2 === 0) addDecor('palm', r, Math.floor(c) - 3, 0, false, true);
-    else addDecor('palm2', r, Math.ceil(c) + 3, 0, false, true);
-    if (r % 3 === 0) addDecor('rock', r, Math.floor(c) + 5, 0, false, true);
+  // rocky rim + escarpments
+  const rim = [[1,1],[1,6],[1,12],[1,19],[6,1],[12,1],[19,1],[N-3,N-3],[N-4,3],[3,N-4],[N-6,N-3],[N-3,N-7]];
+  for (const [i,j] of rim) addDecor('rocks', i, j, 0);
+  // scattered desert
+  for (let k2=0;k2<26;k2++){
+    const i = (k2*7+3)%N, j = (k2*11+5)%N;
+    if (water[i*N+j] || occ[i*N+j]>=0) continue;
+    addDecor(['bush','rock','tree'][k2%3], i, j, 0);
   }
-  for (let k=0;k<22;k++){
-    const i = -5 + (k*5) % (N+10), j = -5 + (k*9) % (N+10);
-    if (i >= 0 && i < N && j >= 0 && j < N) continue;
-    addDecor(['rock','bush','tree'][k%3], i, j, 0, false, true);
-  }
-  // scattered greenery + stones on open sand
-  const scatter = ['bush','rock','tree','bush','rock'];
-  for (let k=0;k<40;k++){
-    const i = (k*7 + 3) % N, j = (k*11 + 5) % N;
-    addDecor(scatter[k%scatter.length], i, j, 0);
+  // boats
+  for (let r=4;r<N-2;r+=5){
+    let a=-1,b=-1;
+    for (let q=0;q<N;q++) if (water[r*N+q]){ if (a<0) a=q; b=q; }
+    if (a>=0 && b>a) addDecor('boat', r, Math.floor((a+b)/2), 0, true);
   }
 }
 
 /* ---------- sim ---------- */
-function popCap(){ let c = 6; for (const b of S.blds) if (b.id==='house') c += 14; return c; }
+function popCap(){ let c = 8; for (const b of S.blds) if (b.id==='house') c += 14; return c; }
 function tick(dt){
-  let gold=0, wood=0, stone=0, food=0, army=0;
+  let gold=0, wood=0, stone=0, food=0;
   for (const b of S.blds){
     const p = PROD[b.id]; if (!p) continue;
-    for (const k in p){ if (k==='gold') gold+=p[k]; else if (k==='wood') wood+=p[k]; else if (k==='stone') stone+=p[k]; else if (k==='food') food+=p[k]; else if (k==='army') army+=p[k]; }
+    gold += p.gold||0; wood += p.wood||0; stone += p.stone||0; food += p.food||0;
   }
   S.gold += (gold + S.pop*0.012) * dt;
-  S.wood += wood * dt;
-  S.stone += stone * dt;
-  S.army += army * dt;
-  const eat = S.pop * 0.018;
-  S.food += (food - eat) * dt;
+  S.wood += wood*dt; S.stone += stone*dt;
+  S.food += (food - S.pop*0.018) * dt;
   const cap = popCap();
-  if (S.food > 0){
-    if (S.pop < cap) S.pop = Math.min(cap, S.pop + (cap - S.pop) * 0.06 * dt + 0.05*dt);
-  } else {
-    S.food = 0;
-    S.pop = Math.max(0, S.pop - S.pop * 0.02 * dt);
-  }
+  if (S.food > 0){ if (S.pop < cap) S.pop = Math.min(cap, S.pop + (cap-S.pop)*0.06*dt + 0.05*dt); }
+  else { S.food = 0; S.pop = Math.max(0, S.pop - S.pop*0.02*dt); }
   if (S.food < 0) S.food = 0;
 }
 
-/* ---------- sky ---------- */
-let stars = [];
-function makeStars(){
-  stars = [];
-  for (let i=0;i<90;i++) stars.push({ x: Math.random()*VW, y: Math.random()*(horizonY*0.95), r: Math.random()*1.3+0.4, a: Math.random()*0.7+0.3 });
+/* ---------- island ---------- */
+const BANDS = [
+  [0, 15, '#e3c089', '#cba86f'],
+  [15, 33, '#d3ac72', '#b08a56'],
+  [33, 54, '#bd9358', '#98733f'],
+  [54, 82, '#9c7a4e', '#7d6039'],
+  [82, 122, '#7a5f3c', '#5d4629']
+];
+function drawIslandSides(t){
+  for (const [z0,z1,cLight,cDark] of BANDS){
+    fill(ctx, [P(0,N,-z0), P(N,N,-z0), P(N,N,-z1), P(0,N,-z1)], C(cLight,t), C('#6b5133',t), 0.7);
+    fill(ctx, [P(N,0,-z0), P(N,N,-z0), P(N,N,-z1), P(N,0,-z1)], C(cDark,t), C('#5a4329',t), 0.7);
+  }
+  // rim highlight
+  const a = P(0,N,0), b = P(N,N,0), c = P(N,0,0);
+  ctx.strokeStyle = CA('#fff0cd', 0.5, t); ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(c.x,c.y); ctx.stroke();
 }
-function drawSky(t){
-  const g = ctx.createLinearGradient(0,0,0,horizonY+30);
-  g.addColorStop(0, mix('#a6cbdd','#060d1e',t));
-  g.addColorStop(0.42, mix('#dccba4','#0e1830',t));
-  g.addColorStop(0.78, mix('#f2d29b','#1a2745',t));
-  g.addColorStop(1, mix('#f7d79c','#243252',t));
-  ctx.fillStyle = g; ctx.fillRect(0,0,VW,horizonY+30);
-
-  if (t > 0.02){
-    for (const s of stars){
-      ctx.globalAlpha = s.a * t;
-      ctx.fillStyle = '#fff6d8';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.3); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    const mx = VW*0.30, my = horizonY*0.80;
-    const mg = ctx.createRadialGradient(mx,my,2, mx,my,46);
-    mg.addColorStop(0,'rgba(255,250,220,' + (0.95*t) + ')');
-    mg.addColorStop(0.45,'rgba(255,240,190,' + (0.28*t) + ')');
-    mg.addColorStop(1,'rgba(255,240,190,0)');
-    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx,my,46,0,6.3); ctx.fill();
-    ctx.beginPath(); ctx.arc(mx,my,12,0,6.3); ctx.fillStyle = 'rgba(255,252,232,' + t + ')'; ctx.fill();
-  } else {
-    const sx = VW*0.74, sy = horizonY*0.74;
-    const sg = ctx.createRadialGradient(sx,sy,2, sx,sy,86);
-    sg.addColorStop(0,'rgba(255,246,205,0.85)');
-    sg.addColorStop(0.4,'rgba(255,226,150,0.35)');
-    sg.addColorStop(1,'rgba(255,220,140,0)');
-    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx,sy,86,0,6.3); ctx.fill();
+let dunes = [];
+function makeDunes(){
+  let seed = 7;
+  const rnd = () => { seed = (seed*16807) % 2147483647; return seed/2147483647; };
+  dunes = [];
+  for (let i=0;i<26;i++){
+    dunes.push({ x: rnd()*N, y: rnd()*N, r: 2.2 + rnd()*3.4, a: (rnd()>0.5?1:-1), o: 0.05 + rnd()*0.07 });
   }
 }
-
-function drawHorizon(t){
-  const skyCol = mix('#f7d79c','#243252',t);
-  const hz = ctx.createLinearGradient(0, horizonY-45, 0, horizonY+105);
-  hz.addColorStop(0, skyCol.replace('rgb','rgba').replace(')', ',0)'));
-  hz.addColorStop(0.3, skyCol.replace('rgb','rgba').replace(')', ',0.95)'));
-  hz.addColorStop(0.34, skyCol);
-  hz.addColorStop(0.42, skyCol.replace('rgb','rgba').replace(')', ',0.55)'));
-  hz.addColorStop(0.72, skyCol.replace('rgb','rgba').replace(')', ',0.18)'));
-  hz.addColorStop(1, skyCol.replace('rgb','rgba').replace(')', ',0)'));
-  ctx.fillStyle = hz; ctx.fillRect(0, horizonY-45, VW, 150);
-
-  const layers = [[mix('#bd9157','#1b2440',t), -10, 34, 0.95],[mix('#cfa468','#26314f',t), 8, 24, 0.9],[mix('#d9b177','#2c3856',t), 24, 14, 0.75]];
-  for (const [col, off, amp, al] of layers){
-    ctx.beginPath(); ctx.moveTo(0, horizonY+off+amp);
-    for (let x=0;x<=VW;x+=20){
-      const y = horizonY + off - Math.sin(x*0.0055 + off)*amp*0.55 - Math.sin(x*0.019 + 1.7)*amp*0.3;
-      ctx.lineTo(x, y);
-    }
-    ctx.lineTo(VW, horizonY+off+amp+14); ctx.lineTo(0, horizonY+off+amp+14); ctx.closePath();
-    const g = ctx.createLinearGradient(0, horizonY+off-amp, 0, horizonY+off+amp+14);
-    g.addColorStop(0, col); g.addColorStop(0.62, col); g.addColorStop(1, col.replace('rgb','rgba').replace(')', ',0)'));
-    ctx.globalAlpha = al; ctx.fillStyle = g; ctx.fill(); ctx.globalAlpha = 1;
+function drawDunes(t){
+  for (const d of dunes){
+    const p = P(d.x, d.y, 0);
+    const rx = d.r*TW*0.42, ry = d.r*TH*0.42;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, rx, ry, 0, Math.PI*0.05, Math.PI*1.05);
+    ctx.strokeStyle = d.a > 0 ? CA('#fff4d6', d.o*2.2, t) : CA('#8a6a3d', d.o*1.8, t);
+    ctx.lineWidth = 5 + d.r;
+    ctx.stroke();
   }
 }
-
-/* ---------- ground ---------- */
-let sandCv = null;
+function islandPoly(){ return [P(0,0), P(N,0), P(N,N), P(0,N)]; }
+function riverBankPoly(){
+  const pts = [];
+  for (let r=-1;r<=N+1;r+=0.5) pts.push(P(r, riverC(r)-riverW(r)-0.95));
+  for (let r=N+1;r>=-1;r-=0.5) pts.push(P(r, riverC(r)+riverW(r)+0.95));
+  return pts;
+}
+function riverPoly(){
+  const pts = [];
+  for (let r=-1;r<=N+1;r+=0.5) pts.push(P(r, riverC(r)-riverW(r)));
+  for (let r=N+1;r>=-1;r-=0.5) pts.push(P(r, riverC(r)+riverW(r)));
+  return pts;
+}
+function drawGround(t){
+  // island top
+  const poly0 = islandPoly();
+  fill(ctx, poly0, C('#dcb173', t));
+  ctx.save(); poly(ctx, poly0); ctx.clip();
+  // sand texture
+  ctx.globalAlpha = 0.5; ctx.fillStyle = sandPat;
+  ctx.fillRect(-N*TW, -200, N*TW*2, N*TH*2 + 400);
+  ctx.globalAlpha = 1;
+  drawDunes(t);
+  // green banks (a soft ribbon under the water)
+  const bp = riverBankPoly();
+  fill(ctx, bp, CA('#6b8b3f', 0.85, t), CA('#5c7a36', 0.9, t), 1);
+  // river
+  const rp = riverPoly();
+  fill(ctx, rp, C('#3f8798', t), C('#2a6076', t), 1.6);
+  ctx.save(); poly(ctx, rp); ctx.clip();
+  for (let r=-1;r<=N+1;r+=1.2){
+    const c = riverC(r);
+    const a = P(r, c-riverW(r)*0.8), b = P(r, c+riverW(r)*0.8);
+    ctx.strokeStyle = CA('#a9dbe4', 0.16, t); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  }
+  if (t > 0.1){
+    for (let r=0;r<N;r+=1.6){
+      const c = riverC(r) + Math.sin(r*1.7)*0.6;
+      const p = P(r, c);
+      ctx.fillStyle = 'rgba(255,242,205,' + (0.16*t) + ')';
+      ctx.fillRect(p.x, p.y, 5, 1.2);
+    }
+  }
+  ctx.restore();
+  // grid
+  ctx.strokeStyle = CA('#8a6a3d', 0.17, t); ctx.lineWidth = 1;
+  for (let i=1;i<N;i++){
+    const a = P(i,0), b = P(i,N);
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    const c = P(0,i), d = P(N,i);
+    ctx.beginPath(); ctx.moveTo(c.x,c.y); ctx.lineTo(d.x,d.y); ctx.stroke();
+  }
+  ctx.restore();
+  // rim
+  fill(ctx, poly0, null, CA('#f7e2b6', 0.55, t), 1.6);
+}
+let sandCv = null, sandPat = null;
 function makeSand(){
   const cv = document.createElement('canvas'); cv.width = cv.height = 128;
   const c = cv.getContext('2d');
   for (let i=0;i<300;i++){
-    c.fillStyle = 'rgba(' + (i%2 ? '255,246,220' : '130,94,48') + ',' + (0.05+Math.random()*0.08) + ')';
-    c.beginPath(); c.arc(Math.random()*128, Math.random()*128, 1+Math.random()*2.8, 0, 6.3); c.fill();
+    c.fillStyle = 'rgba(' + (i%2 ? '255,246,220' : '130,94,48') + ',' + (0.05+Math.random()*0.07) + ')';
+    c.beginPath(); c.arc(Math.random()*128, Math.random()*128, 1+Math.random()*2.6, 0, 6.3); c.fill();
   }
   sandCv = cv;
 }
-let sandPat = null;
-function waterPoly(){
-  const pts = [];
-  for (let r=-9;r<=N+9;r+=0.5) pts.push(P(r, riverC(r)-1.70));
-  for (let r=N+9;r>=-9;r-=0.5) pts.push(P(r, riverC(r)+1.70));
-  return pts;
-}
-function drawGround(t){
-  ctx.fillStyle = C('#dcae66', t);
-  ctx.fillRect(-8000,-8000,16000,16000);
-  if (!sandPat) sandPat = ctx.createPattern(sandCv, 'repeat');
-  ctx.globalAlpha = 0.5; ctx.fillStyle = sandPat;
-  ctx.fillRect(-8000,-8000,16000,16000);
-  ctx.globalAlpha = 1;
 
-  // river
-  const wp = waterPoly();
-  ctx.strokeStyle = mix('#c9a066','#3a4a5e',t); ctx.globalAlpha=0.55; ctx.lineWidth = 9; poly(ctx, wp); ctx.stroke();
-  ctx.globalAlpha = 1;
-  fill(ctx, wp, mix('#3f8798','#16294a',t), mix('#2a6076','#0e1c33',t), 2);
-  ctx.save();
-  poly(ctx, wp); ctx.clip();
-  // water bands
-  for (let r=-9;r<=N+9;r+=1){
-    const c = riverC(r);
-    const a = P(r, c-1.4), b = P(r, c+1.4);
-    ctx.strokeStyle = CA('#9fd3dc', 0.20*(1-t*0.7), t); ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-  }
-  if (t > 0.1){
-    for (let r=-9;r<=N+9;r+=1.4){
-      const c = riverC(r) + Math.sin(r*1.7)*0.5;
-      const a = P(r, c);
-      ctx.fillStyle = 'rgba(255,240,200,' + (0.22*t) + ')';
-      ctx.fillRect(a.x, a.y, 6, 1.4);
-    }
-  }
-  ctx.restore();
-  // banks
-  ctx.strokeStyle = CA('#8fd0da', 0.35, t); ctx.lineWidth = 1.6;
-  poly(ctx, wp); ctx.stroke();
-
-  // buildable grid
-  for (let i=0;i<N;i++){
-    for (let j=0;j<N;j++){
-      if (water[i*N+j]) continue;
-      const pts = [P(i,j), P(i+1,j), P(i+1,j+1), P(i,j+1)];
-      if ((i+j)%2===0) fill(ctx, pts, 'rgba(255,248,225,0.055)');
-      fill(ctx, pts, null, CA('#8a6a3d', 0.19, t), 1);
-    }
-  }
-}
-
-/* ---------- entities ---------- */
+/* ---------- sprites ---------- */
 function drawSpriteAt(artId, v, i, j, t, alpha){
   const spr = SPR[sprKey(artId, v, 0)];
-  if (!spr){ document.title = 'MISS ' + sprKey(artId, v, 0) + ' :: ' + Object.keys(SPR).join(','); return; }
+  if (!spr) return;
   const p = P(i, j, 0);
   const dx = p.x - spr.ox, dy = p.y - spr.oy;
   if (t < 1){
@@ -1030,8 +1064,8 @@ function makeGlow(){
   const cv = document.createElement('canvas'); cv.width = cv.height = 128;
   const c = cv.getContext('2d');
   const g = c.createRadialGradient(64,64,2,64,64,64);
-  g.addColorStop(0,'rgba(255,206,120,0.85)');
-  g.addColorStop(0.35,'rgba(255,180,90,0.30)');
+  g.addColorStop(0,'rgba(255,206,120,0.8)');
+  g.addColorStop(0.4,'rgba(255,180,90,0.26)');
   g.addColorStop(1,'rgba(255,170,80,0)');
   c.fillStyle = g; c.fillRect(0,0,128,128);
   glowSpr = cv;
@@ -1040,22 +1074,21 @@ function drawEntities(t){
   const list = [];
   for (const b of S.blds){
     const artId = BUILDINGS[b.id].art, art = ART[artId];
-    list.push({ artId, v:b.v, i:b.i, j:b.j, k: b.i+b.j+(art.w+art.h)*0.5, b });
+    list.push({ artId, v:b.v, i:b.i, j:b.j, k: b.i+b.j+(art.w+art.h)*0.5, lit: LIGHTED[b.id] });
   }
   for (const d of S.decor){
     const art = ART[d.id];
     list.push({ artId:d.id, v:d.v, i:d.i, j:d.j, k: d.i+d.j+(art.w+art.h)*0.5 });
   }
   list.sort((a,b)=> a.k - b.k || a.i - b.i);
-
   if (t > 0.02){
     ctx.globalCompositeOperation = 'lighter';
     for (const e of list){
-      if (!e.b || !LIGHTED[e.b.id]) continue;
+      if (!e.lit) continue;
       const art = ART[e.artId];
       const p = P(e.i + art.w/2, e.j + art.h/2, 6);
-      const r = 46 + art.w*16;
-      ctx.globalAlpha = 0.55*t;
+      const r = 44 + art.w*16;
+      ctx.globalAlpha = 0.45*t;
       ctx.drawImage(glowSpr, p.x-r, p.y-r*0.7, r*2, r*1.4);
     }
     ctx.globalAlpha = 1;
@@ -1064,17 +1097,22 @@ function drawEntities(t){
   for (const e of list) drawSpriteAt(e.artId, e.v, e.i, e.j, t);
 }
 
-/* ---------- ghost + effects ---------- */
+/* ---------- ghost ---------- */
+function ghostArt(){
+  if (S.mode === 'move' && S.moving) return { art: ART[BUILDINGS[S.moving.id].art], id: S.moving.id };
+  if (S.mode === 'build' && S.sel) return { art: ART[BUILDINGS[S.sel].art], id: S.sel };
+  return null;
+}
 function drawGhost(t){
-  if (!S.sel || !S.hover) return;
-  const def = BUILDINGS[S.sel], art = ART[def.art];
-  const { i, j } = S.hover;
-  const ok = canPlace(i,j,art.w,art.h) && (!def.water || nearWater(i,j,art.w,art.h));
+  const g = ghostArt();
+  if (!g || !S.ghost) return;
+  const art = g.art, { i, j, ok } = S.ghost;
   const pts = [P(i,j), P(i+art.w,j), P(i+art.w,j+art.h), P(i,j+art.h)];
-  fill(ctx, pts, ok ? 'rgba(150,240,150,0.22)' : 'rgba(255,90,60,0.22)', ok ? 'rgba(120,255,140,0.85)' : 'rgba(255,90,60,0.9)', 1.6);
+  fill(ctx, pts, ok ? 'rgba(140,224,166,0.20)' : 'rgba(255,96,72,0.20)',
+       ok ? 'rgba(140,224,166,0.95)' : 'rgba(255,96,72,0.95)', 2);
   if (ok){
-    ctx.globalAlpha = 0.62;
-    drawSpriteAt(def.art, 0, i, j, t);
+    ctx.globalAlpha = 0.68;
+    drawSpriteAt(BUILDINGS[g.id].art, 0, i, j, t);
     ctx.globalAlpha = 1;
   }
 }
@@ -1083,24 +1121,60 @@ function drawGhost(t){
 function render(){
   const t = Math.round(nightT*20)/20;
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  drawSky(t);
+  const bg = ctx.createRadialGradient(VW*0.5, VH*0.42, 30, VW*0.5, VH*0.42, Math.max(VW,VH)*0.85);
+  bg.addColorStop(0, mix('#1b2437','#0b1220',t));
+  bg.addColorStop(1, mix('#080b13','#05070c',t));
+  ctx.fillStyle = bg; ctx.fillRect(0,0,VW,VH);
+
   ctx.save();
-  ctx.beginPath(); ctx.rect(0, horizonY, VW, VH-horizonY); ctx.clip();
   ctx.translate(VW/2 + cam.x, VH/2 + cam.y);
   ctx.scale(cam.s, cam.s);
   ctx.translate(-MC.x, -MC.y);
+
+  // soft shadow under the slab
+  const sh = P(N/2, N/2, -DEPTH);
+  const sr = N*TW*0.46;
+  const sg = ctx.createRadialGradient(sh.x, sh.y+40, sr*0.25, sh.x, sh.y+40, sr);
+  sg.addColorStop(0, 'rgba(0,0,0,0.55)');
+  sg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.save(); ctx.scale(1, 0.42);
+  ctx.fillStyle = sg;
+  ctx.beginPath(); ctx.arc(sh.x, (sh.y+40)/0.42, sr, 0, 6.3); ctx.fill();
+  ctx.restore();
+
+  drawIslandSides(t);
   drawGround(t);
   drawGhost(t);
   drawEntities(t);
+  if (t > 0.02){
+    // warm moon-ambient over the slab so night keeps its sand colour instead of going grey
+    const c0 = P(N/2, N/2, 0), rr = N*TW*0.62;
+    ctx.save();
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.globalAlpha = 0.62*t;
+    const wg = ctx.createRadialGradient(c0.x, c0.y - 30, 20, c0.x, c0.y, rr);
+    wg.addColorStop(0, 'rgba(255,205,138,0.95)');
+    wg.addColorStop(0.5, 'rgba(255,178,96,0.6)');
+    wg.addColorStop(1, 'rgba(255,150,70,0)');
+    ctx.fillStyle = wg;
+    poly(ctx, [P(-1,-1,0), P(N+1,-1,0), P(N+1,N+1,0), P(-1,N+1,0)]);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.globalCompositeOperation = 'overlay';
+    ctx.globalAlpha = 0.22*t;
+    ctx.fillStyle = 'rgba(30,58,120,1)';
+    poly(ctx, [P(-1,-1,0), P(N+1,-1,0), P(N+1,N+1,0), P(-1,N+1,0)]);
+    ctx.fill();
+    ctx.restore();
+  }
   ctx.restore();
-  drawHorizon(t);
-  // floating labels
+
   for (const f of S.floats){
-    const a = Math.min(1, f.life*1.6);
-    ctx.globalAlpha = a;
+    ctx.globalAlpha = Math.min(1, f.life*1.6);
     ctx.font = '800 13px "Noto Kufi Arabic",system-ui,sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(30,16,4,0.75)';
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
     ctx.fillText(f.txt, f.x+1, f.y+1);
     ctx.fillStyle = f.col || '#ffe9a8';
     ctx.fillText(f.txt, f.x, f.y);
@@ -1108,7 +1182,27 @@ function render(){
   }
 }
 
-/* ---------- geometry helpers ---------- */
+/* ---------- camera ---------- */
+function fitScale(){
+  const w = N*TW + 70, h = N*TH + DEPTH + 70;
+  return Math.min(VW/w, VH/h);
+}
+function clampCam(){
+  const mx = (N*TW/2)*cam.s + VW*0.6, my = ((N*TH+DEPTH)/2)*cam.s + VH*0.6;
+  cam.x = Math.max(-mx, Math.min(mx, cam.x));
+  cam.y = Math.max(-my, Math.min(my, cam.y));
+}
+function setScale(s, cx, cy){
+  const fs = fitScale();
+  s = Math.max(fs*0.8, Math.min(2.2, s));
+  if (cx === undefined){ cam.s = s; clampCam(); return; }
+  const before = gridAt(cx, cy);
+  cam.s = s;
+  const ix = (before.gx - before.gy)*(TW/2), iy = (before.gx + before.gy)*(TH/2);
+  cam.x = cx - (ix - MC.x)*cam.s - VW/2;
+  cam.y = cy - (iy - MC.y)*cam.s - VH/2;
+  clampCam();
+}
 function screenOf(i, j, z){
   const p = P(i, j, z||0);
   return { x: (p.x - MC.x)*cam.s + VW/2 + cam.x, y: (p.y - MC.y)*cam.s + VH/2 + cam.y };
@@ -1118,43 +1212,28 @@ function gridAt(sx, sy){
   const iy = (sy - (VH/2 + cam.y))/cam.s + MC.y;
   return { gx: (ix/(TW/2) + iy/(TH/2))/2, gy: (iy/(TH/2) - ix/(TW/2))/2 };
 }
-function clampCam(){
-  const mx = (N*TW/2)*cam.s + VW*0.55, my = (N*TH/2)*cam.s + VH*0.55;
-  cam.x = Math.max(-mx, Math.min(mx, cam.x));
-  cam.y = Math.max(-my, Math.min(my, cam.y));
-}
-function setScale(s, cx, cy){
-  s = Math.max(0.34, Math.min(1.9, s));
-  if (cx === undefined){ cam.s = s; clampCam(); return; }
-  const before = gridAt(cx, cy);
-  cam.s = s;
-  const ix = (before.gx - before.gy)*(TW/2), iy = (before.gx + before.gy)*(TH/2);
-  cam.x = cx - (ix - MC.x)*cam.s - VW/2;
-  cam.y = cy - (iy - MC.y)*cam.s - VH/2;
-  clampCam();
-}
-
-/* ---------- resize ---------- */
 function resize(){
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   VW = window.innerWidth; VH = window.innerHeight;
   canvas.width = Math.round(VW*DPR); canvas.height = Math.round(VH*DPR);
   canvas.style.width = VW + 'px'; canvas.style.height = VH + 'px';
-  horizonY = Math.max(96, Math.min(240, VH*0.235));
-  makeStars();
+  const wasFit = Math.abs(cam.s - fitScale()) < 0.001;
+  if (wasFit) cam.s = fitScale();
+  clampCam();
+  checkOrientation();
 }
 window.addEventListener('resize', () => { resize(); if (window.__still) { try { render(); } catch(e){} } });
+window.addEventListener('orientationchange', () => setTimeout(resize, 250));
 
 /* ---------- UI ---------- */
 const ICONS = {
-  gold:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="#e9c25f" stroke="#8a6420" stroke-width="1.4"/><circle cx="12" cy="12" r="4.6" fill="#f7dc95"/></svg>',
-  wood:'<svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="7.5" rx="3.6" fill="#8a5a2b" stroke="#5d3a17" stroke-width="1.2"/><ellipse cx="6.5" cy="12.2" rx="2.1" ry="3.6" fill="#c99a5f" stroke="#5d3a17" stroke-width="1"/><ellipse cx="6.5" cy="12.2" rx="0.9" ry="1.6" fill="#8a5a2b"/></svg>',
-  stone:'<svg viewBox="0 0 24 24"><path d="M4.6 16.2l1.9-6.4 5.2-3.1 6.1 3 1.4 6.3-7 3.2z" fill="#ada492" stroke="#6f6a5e" stroke-width="1.2" stroke-linejoin="round"/><path d="M11.7 6.7l1.4 6.2-4.9 3.3" fill="none" stroke="#8b8272" stroke-width="1"/></svg>',
-  food:'<svg viewBox="0 0 24 24"><path d="M7.4 9.2h9.2l1.4 8.6a2.1 2.1 0 01-2.1 2.4H8.1a2.1 2.1 0 01-2.1-2.4z" fill="#d8b46a" stroke="#8a6420" stroke-width="1.2"/><path d="M8.8 9.2c0-2.2 1.4-3.6 3.2-3.6s3.2 1.4 3.2 3.6" fill="none" stroke="#8a6420" stroke-width="1.3"/><path d="M9.6 13h4.8M9.9 16h4.2" stroke="#a07f33" stroke-width="1"/></svg>',
-  pop:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6" fill="#efdcae"/><path d="M4.8 20.4c0-4.1 3.2-6.6 7.2-6.6s7.2 2.5 7.2 6.6z" fill="#efdcae"/></svg>',
-  army:'<svg viewBox="0 0 24 24"><path d="M12 2.8l7.4 2.2v6c0 4.2-3.1 7.4-7.4 9.2-4.3-1.8-7.4-5-7.4-9.2v-6z" fill="#b8402f" stroke="#7c2418" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 7.6v7.2M8.6 11h6.8" stroke="#f3d27a" stroke-width="1.7" stroke-linecap="round"/></svg>'
+  gold:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="#f0c463" stroke="#9a6f22" stroke-width="1.3"/><circle cx="12" cy="12" r="4.4" fill="#ffe6a6"/></svg>',
+  wood:'<svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="7.4" rx="3.6" fill="#9c6a35" stroke="#5d3a17" stroke-width="1.1"/><ellipse cx="6.6" cy="12.2" rx="2.1" ry="3.5" fill="#d3a468" stroke="#5d3a17" stroke-width=".9"/></svg>',
+  stone:'<svg viewBox="0 0 24 24"><path d="M4.6 16.2l1.9-6.3 5.2-3.1 6.1 3 1.4 6.3-7 3.2z" fill="#b3ab99" stroke="#6f6a5e" stroke-width="1.1" stroke-linejoin="round"/></svg>',
+  food:'<svg viewBox="0 0 24 24"><path d="M7.4 9.2h9.2l1.4 8.6a2.1 2.1 0 01-2.1 2.4H8.1a2.1 2.1 0 01-2.1-2.4z" fill="#dfbb72" stroke="#8a6420" stroke-width="1.1"/><path d="M8.8 9.2c0-2.2 1.4-3.5 3.2-3.5s3.2 1.3 3.2 3.5" fill="none" stroke="#8a6420" stroke-width="1.2"/></svg>',
+  pop:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.5" fill="#f2e3bb"/><path d="M4.8 20.4c0-4.1 3.2-6.6 7.2-6.6s7.2 2.5 7.2 6.6z" fill="#f2e3bb"/></svg>'
 };
-const RES = [['gold','ذهب'],['wood','حطب'],['stone','صخر'],['food','طعام'],['pop','الشعب'],['army','الجيش']];
+const RES = [['gold','ذهب'],['wood','حطب'],['stone','صخر'],['food','طعام'],['pop','السكان']];
 const CHIP = {};
 const resEl = document.getElementById('res');
 for (const [k] of RES){
@@ -1163,7 +1242,6 @@ for (const [k] of RES){
   resEl.appendChild(el); CHIP[k] = el.querySelector('b');
 }
 const nf = n => Math.floor(n).toLocaleString('en-US');
-let hudT = 0;
 function updateHud(){
   for (const [k] of RES) CHIP[k].textContent = nf(S[k]);
   CHIP.food.parentNode.classList.toggle('warn', S.food < 15);
@@ -1182,7 +1260,7 @@ function buildCards(){
     const def = BUILDINGS[id];
     const card = document.createElement('button');
     card.className = 'card'; card.dataset.id = id;
-    card.innerHTML = '<div class="art"><canvas width="300" height="150"></canvas></div>' +
+    card.innerHTML = '<div class="art"><canvas width="264" height="124"></canvas></div>' +
       '<div class="nm">' + def.name + '</div>' +
       '<div class="cost">' + costHtml(def) + '</div>' +
       '<div class="pr">' + def.note + '</div>';
@@ -1190,18 +1268,13 @@ function buildCards(){
     cardsEl.appendChild(card);
   }
   requestAnimationFrame(() => {
-    const list = cardsEl.querySelectorAll('.card');
-    for (const c of list){
-      const id = c.dataset.id;
-      drawThumb(c.querySelector('canvas'), BUILDINGS[id].art);
-    }
+    for (const c of cardsEl.querySelectorAll('.card')) drawThumb(c.querySelector('canvas'), BUILDINGS[c.dataset.id].art);
   });
 }
 function drawThumb(cv, artId){
-  const art = ART[artId];
-  const spr = SPR[sprKey(artId, 0, 0)];
-  const c = cv.getContext('2d');
-  const W = cv.width, H = cv.height;
+  const art = ART[artId], spr = SPR[sprKey(artId, 0, 0)];
+  if (!spr) return;
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height;
   c.clearRect(0,0,W,H);
   const sh = spr.oy + (art.w + art.h)*TH/2;
   const sc = Math.min(W/(spr.w*0.96), H/(sh*0.96));
@@ -1209,100 +1282,143 @@ function drawThumb(cv, artId){
   c.drawImage(spr.cv, 0, 0, spr.w*BAK, sh*BAK, (W-dw)/2, (H-dh)/2, dw, dh);
 }
 function updateCards(){
-  const list = cardsEl.querySelectorAll('.card');
-  for (const c of list){
+  for (const c of cardsEl.querySelectorAll('.card')){
     const def = BUILDINGS[c.dataset.id];
     let ok = true;
     for (const k in def.cost) if (S[k] < def.cost[k]) ok = false;
     c.classList.toggle('poor', !ok);
-    c.classList.toggle('sel', S.sel === c.dataset.id);
-    const items = c.querySelectorAll('.cost i');
-    for (const it of items){
-      const k = it.dataset.res;
-      it.classList.toggle('no', S[k] < +it.dataset.v);
-    }
+    c.classList.toggle('sel', S.sel === c.dataset.id && S.mode === 'build');
+    for (const it of c.querySelectorAll('.cost i')) it.classList.toggle('no', S[it.dataset.res] < +it.dataset.v);
   }
 }
-const sheet = document.getElementById('sheet');
-const scrim = document.getElementById('scrim');
+const sheet = document.getElementById('sheet'), scrim = document.getElementById('scrim');
 function openSheet(){ sheet.classList.add('open'); scrim.classList.add('on'); updateCards(); }
 function closeSheet(){ sheet.classList.remove('open'); scrim.classList.remove('on'); }
-const hint = document.getElementById('hint'), hintTxt = document.getElementById('hintTxt');
-function showHint(txt){ hintTxt.innerHTML = txt; hint.classList.add('show'); }
-function hideHint(){ hint.classList.remove('show'); }
-function selectBuilding(id){
-  S.sel = id;
-  closeSheet();
-  showHint('اضغط على الأرض لبناء <b>' + BUILDINGS[id].name + '</b>');
-  updateCards();
-}
-function clearSel(){ S.sel = null; hideHint(); updateCards(); }
 const toastEl = document.getElementById('toast');
 let toastTimer = 0;
 function toast(msg){
   toastEl.textContent = msg; toastEl.classList.add('on');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('on'), 1900);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2100);
 }
 function float(i, j, txt, col){
-  const p = screenOf(i + 0.5, j + 0.5, 20);
+  const p = screenOf(i + 0.5, j + 0.5, 24);
   S.floats.push({ x:p.x, y:p.y, txt, life:1.3, col });
 }
 
-/* ---------- placement ---------- */
-function occupantAt(i, j){
-  const idx = occ[i*N + j];
-  return idx >= 0 ? S.blds[idx] : null;
+/* ---------- modes ---------- */
+const confirmEl = document.getElementById('confirm');
+const okBtn = document.getElementById('okBtn');
+const cancelBtn = document.getElementById('cancelBtn');
+function showConfirm(on, label){
+  confirmEl.classList.toggle('on', on);
+  if (label) okBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#06240f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' + label;
 }
-function tryPlace(i, j){
-  const id = S.sel; if (!id) return;
-  const def = BUILDINGS[id], art = ART[def.art];
-  if (!canPlace(i, j, art.w, art.h)){ toast('مش فاضي هنا — اختار أرض فاضية'); return; }
-  if (def.water && !nearWater(i, j, art.w, art.h)){ toast('ميناء الصيد لازم يكون على حافة النهر'); return; }
-  for (const k in def.cost){
-    if (S[k] < def.cost[k]){ toast('محتاج ' + resName(k) + ' أكتر'); return; }
+function refreshConfirm(){
+  const on = (S.mode === 'build' || S.mode === 'move');
+  showConfirm(on, S.mode === 'move' ? 'حطّه هنا' : 'ابنِ هنا');
+  if (!on) return;
+  const g = ghostArt();
+  const affordable = S.mode === 'move' || !S.sel || Object.keys(BUILDINGS[S.sel].cost).every(k => S[k] >= BUILDINGS[S.sel].cost[k]);
+  okBtn.disabled = !(S.ghost && S.ghost.ok && affordable);
+}
+function selectBuilding(id){
+  S.mode = 'build'; S.sel = id; S.moving = null;
+  closeSheet();
+  const c = screenOf(N*0.62, N*0.52, 0);
+  setGhostFromScreen(c.x, c.y);
+  refreshConfirm(); updateCards();
+  toast('حرّك إيدك على الأرض وبعدين «ابنِ هنا»');
+}
+function cancelMode(){
+  if (S.mode === 'move' && S.moving){
+    addBld(S.moving.id, S.moving.i0, S.moving.j0, S.moving.v);
+    toast('رجّعنا المبنى لمكانه');
   }
+  S.mode = 'idle'; S.sel = null; S.moving = null; S.ghost = null;
+  showConfirm(false); updateCards();
+}
+function setGhostFromScreen(sx, sy){
+  const g = ghostArt(); if (!g) return;
+  const art = g.art;
+  const pt = gridAt(sx, sy - 26);
+  const i = Math.round(pt.gx - art.w/2), j = Math.round(pt.gy - art.h/2);
+  const ok = canPlace(i, j, art.w, art.h) && (S.mode === 'move' || !BUILDINGS[g.id].water || nearWater(i,j,art.w,art.h));
+  S.ghost = { i, j, ok };
+  refreshConfirm();
+}
+function doPlace(){
+  if (!S.ghost || !S.ghost.ok) return;
+  const { i, j } = S.ghost;
+  if (S.mode === 'move' && S.moving){
+    const art = ART[BUILDINGS[S.moving.id].art];
+    if (!addBld(S.moving.id, i, j, S.moving.v)){ toast('مش فاضي هنا'); return; }
+    S.decor = S.decor.filter(d => !(d.i>=i && d.i<i+art.h && d.j>=j && d.j<j+art.w));
+    S.mode = 'idle'; S.moving = null; S.sel = null; S.ghost = null;
+    showConfirm(false); updateCards();
+    toast('اتنقل');
+    return;
+  }
+  const def = BUILDINGS[S.sel], art = ART[def.art];
+  for (const k in def.cost) if (S[k] < def.cost[k]){ toast('محتاج ' + resName(k) + ' أكتر'); return; }
   for (const k in def.cost) S[k] -= def.cost[k];
-  const nv = ART[def.art].variants || 1;
-  addBld(id, i, j, Math.floor(Math.random()*nv));
+  addBld(S.sel, i, j, Math.floor(Math.random()*(art.variants||1)));
   S.decor = S.decor.filter(d => !(d.i>=i && d.i<i+art.h && d.j>=j && d.j<j+art.w));
-  float(i, j, def.name + ' ✓', '#c6f0a0');
+  float(i, j, '-' + (def.cost.gold||0) + ' ذهب');
   updateHud();
+  refreshConfirm();
 }
-function onTap(sx, sy){
-  const g = gridAt(sx, sy);
-  const i = Math.floor(g.gx), j = Math.floor(g.gy);
-  if (i < 0 || j < 0 || i >= N || j >= N){ return; }
-  if (S.sel){ tryPlace(i, j); return; }
-  const b = occupantAt(i, j);
-  if (b){ const def = BUILDINGS[b.id]; toast(def.name + ' · ' + def.note); return; }
-  if (isWater(i, j)) toast('ده النهر — مش أرض بناء');
+
+/* ---------- orientation ---------- */
+const rotateEl = document.getElementById('rotate');
+let rotateSkip = false;
+function checkOrientation(){
+  const portrait = VH > VW * 1.02 && Math.min(VW,VH) < 700;
+  rotateEl.classList.toggle('on', portrait && !rotateSkip);
 }
+document.getElementById('rotateSkip').addEventListener('click', () => { rotateSkip = true; checkOrientation(); });
 
 /* ---------- input ---------- */
 canvas.style.touchAction = 'none';
 const ptrs = new Map();
-let moved = false, pinchDist = 0, pinchMid = null;
-function pdist(a, b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+let moved = false, pinchDist = 0, pinchMid = null, pressTimer = 0, longFired = false, pressStart = null;
+function pdist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+function clearPress(){ clearTimeout(pressTimer); pressTimer = 0; }
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY });
   if (ptrs.size === 2){
     const [a,b] = [...ptrs.values()];
-    pinchDist = pdist(a,b);
-    pinchMid = { x:(a.x+b.x)/2, y:(a.y+b.y)/2 };
-    moved = true;
-  } else if (ptrs.size === 1){
-    moved = false;
+    pinchDist = pdist(a,b); pinchMid = { x:(a.x+b.x)/2, y:(a.y+b.y)/2 };
+    moved = true; clearPress();
+    return;
+  }
+  moved = false; longFired = false;
+  pressStart = { x:e.clientX, y:e.clientY };
+  if (S.mode === 'build' || S.mode === 'move'){ setGhostFromScreen(e.clientX, e.clientY); }
+  else {
+    clearPress();
+    pressTimer = setTimeout(() => {
+      if (moved) return;
+      const g = gridAt(pressStart.x, pressStart.y - 10);
+      const b = occupantAt(Math.floor(g.gx), Math.floor(g.gy));
+      if (b){
+        longFired = true;
+        const art = ART[BUILDINGS[b.id].art];
+        S.moving = { id: b.id, v: b.v, i0: b.i, j0: b.j };
+        S.blds.splice(S.blds.indexOf(b), 1);
+        clearOcc();
+        S.mode = 'move'; S.sel = null; S.ghost = { i: b.i, j: b.j, ok: true };
+        refreshConfirm(); updateCards();
+        if (navigator.vibrate) navigator.vibrate(18);
+        toast('شيلت المبنى — حرّكه وبعدين «حطّه هنا»');
+      }
+    }, 430);
   }
 });
 canvas.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId);
-  if (!p) {
-    if (e.pointerType === 'mouse' && S.sel){
-      const g = gridAt(e.clientX, e.clientY);
-      S.hover = { i: Math.floor(g.gx), j: Math.floor(g.gy) };
-    }
+  if (!p){
+    if (e.pointerType === 'mouse' && (S.mode === 'build' || S.mode === 'move')) setGhostFromScreen(e.clientX, e.clientY);
     return;
   }
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
@@ -1314,20 +1430,23 @@ canvas.addEventListener('pointermove', e => {
     p.x = e.clientX; p.y = e.clientY;
     return;
   }
-  if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 9) moved = true;
-  if (moved){ cam.x += dx; cam.y += dy; clampCam(); }
+  if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 8){ moved = true; clearPress(); }
+  if (S.mode === 'build' || S.mode === 'move') setGhostFromScreen(e.clientX, e.clientY);
+  else if (moved){ cam.x += dx; cam.y += dy; clampCam(); }
   p.x = e.clientX; p.y = e.clientY;
-  if (S.sel){
-    const g = gridAt(e.clientX, e.clientY);
-    S.hover = { i: Math.floor(g.gx), j: Math.floor(g.gy) };
-  }
 });
 function endPtr(e){
   const p = ptrs.get(e.pointerId);
   ptrs.delete(e.pointerId);
   if (ptrs.size < 2) pinchDist = 0;
+  clearPress();
   if (!p) return;
-  if (!moved && e.type === 'pointerup') onTap(e.clientX, e.clientY);
+  if (e.type !== 'pointerup') return;
+  if (!moved && !longFired && S.mode === 'idle'){
+    const g = gridAt(e.clientX, e.clientY - 10);
+    const b = occupantAt(Math.floor(g.gx), Math.floor(g.gy));
+    if (b){ const def = BUILDINGS[b.id]; toast(def.name + ' · ' + def.note + ' · اضغط مطوّل تنقله'); }
+  }
   if (ptrs.size === 0) moved = false;
 }
 canvas.addEventListener('pointerup', endPtr);
@@ -1339,40 +1458,38 @@ canvas.addEventListener('wheel', e => {
 
 /* ---------- buttons ---------- */
 const nightBtn = document.getElementById('nightBtn');
-let nightT = 0;
-let nightTarget = 0;
+let nightT = 0, nightTarget = 0;
 function renderNightBtn(){
   const n = nightTarget > 0.5;
   nightBtn.innerHTML = n
-    ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4" fill="#ffd97a"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7" stroke="#ffd97a" stroke-width="2" stroke-linecap="round"/></svg>النهار'
-    : '<svg viewBox="0 0 24 24"><path d="M20.2 14.6A8.6 8.6 0 019.4 3.8 8.7 8.7 0 1020.2 14.6z" fill="#ffd97a"/></svg>الليل';
+    ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3" fill="#ffd98a"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6" stroke="#ffd98a" stroke-width="1.9" stroke-linecap="round"/></svg>نهار'
+    : '<svg viewBox="0 0 24 24"><path d="M20.2 14.6A8.6 8.6 0 019.4 3.8 8.7 8.7 0 1020.2 14.6z" fill="#ffd98a"/></svg>ليل';
 }
 nightBtn.addEventListener('click', () => {
   nightTarget = nightTarget > 0.5 ? 0 : 1;
   renderNightBtn();
-  toast(nightTarget ? 'الليل جه — شوف النور في البيوت' : 'النهار رجع');
+  toast(nightTarget ? 'الليل — شوف نور البيوت على النيل' : 'النهار');
 });
 document.getElementById('buildBtn').addEventListener('click', openSheet);
 document.getElementById('sheetX').addEventListener('click', closeSheet);
-document.getElementById('hintX').addEventListener('click', clearSel);
 scrim.addEventListener('click', closeSheet);
+okBtn.addEventListener('click', doPlace);
+cancelBtn.addEventListener('click', cancelMode);
 document.getElementById('helpBtn').addEventListener('click', () => {
-  toast('اسحب تحرّك · اقرص تقرّب · «إنشاء» تبني · «الليل» تقلب الوقت');
+  toast('اختار مبنى من «إنشاء» → حرّك إيدك → «ابنِ هنا». اضغط مطوّل على مبنى تنقله.');
 });
 
 /* ---------- loop ---------- */
-let last = 0, frameBudget = Infinity;
+let last = 0, frameBudget = Infinity, hudT = 0;
 function frame(ts){
   if (!last) last = ts;
   let dt = (ts - last)/1000; last = ts;
   if (dt > 0.12) dt = 0.12;
-  if (nightT < nightTarget) nightT = Math.min(nightTarget, nightT + dt*1.7);
-  else if (nightT > nightTarget) nightT = Math.max(nightTarget, nightT - dt*1.7);
-
+  if (nightT < nightTarget) nightT = Math.min(nightTarget, nightT + dt*1.6);
+  else if (nightT > nightTarget) nightT = Math.max(nightTarget, nightT - dt*1.6);
   tick(dt);
   for (let i=S.floats.length-1;i>=0;i--){
-    const f = S.floats[i];
-    f.y -= 26*dt; f.life -= dt;
+    const f = S.floats[i]; f.y -= 26*dt; f.life -= dt;
     if (f.life <= 0) S.floats.splice(i,1);
   }
   hudT += dt;
@@ -1384,37 +1501,32 @@ function frame(ts){
 /* ---------- boot ---------- */
 function boot(){
   resize();
-  makeSand(); makeGlow();
+  makeSand(); makeGlow(); makeDunes();
+  sandPat = ctx.createPattern(sandCv, 'repeat');
   buildTerrain();
   bakeAll();
   seedCity();
   buildCards();
   renderNightBtn();
   updateHud();
-  cam.s = Math.max(0.56, Math.min(1.0, VW/560));
-  const p = P(9.3, 12.5, 0);
-  cam.x = -(p.x - MC.x)*cam.s;
-  cam.y = -(p.y - MC.y)*cam.s;
-  clampCam();
+  cam.s = fitScale()*1.16; cam.x = 0; cam.y = 0;
   document.getElementById('boot').classList.add('off');
-  setTimeout(() => toast('اضغط «إنشاء» واختار مبنى، وبعدين اضغط على الأرض'), 700);
   const q = new URLSearchParams(location.search);
   if (q.has('night')){ nightTarget = 1; nightT = 1; renderNightBtn(); }
   if (q.has('sheet')) setTimeout(openSheet, 300);
-  if (q.has('sel')) setTimeout(() => selectBuilding(q.get('sel')), 300);
+  if (q.has('sel')) setTimeout(() => selectBuilding(q.get('sel')), 200);
+  if (q.has('gx')) setTimeout(() => { const c = screenOf(N*(+q.get('gx')), N*(+q.get('gy')), 0); setGhostFromScreen(c.x, c.y); }, 700);
   if (q.has('nohint')) document.getElementById('toast').classList.remove('on');
   if (q.has('still')){
     frameBudget = 0; window.__still = true;
     const drawStill = () => { try { tick(0.4); updateHud(); render(); } catch(e){ document.title = 'RENDER ERR: ' + e.message; } };
-    setTimeout(drawStill, 300);
-    setTimeout(drawStill, 800);
-    setTimeout(drawStill, 1400);
-    setTimeout(drawStill, 1900);
+    setTimeout(drawStill, 300); setTimeout(drawStill, 800); setTimeout(drawStill, 1400); setTimeout(drawStill, 1900);
   }
   if (frameBudget > 0) requestAnimationFrame(frame);
+  setTimeout(() => { if (!q.has('nohint')) toast('حرّك الخريطة بإصبعين · اقرص تقرّب · «إنشاء» تبني'); }, 900);
 }
 boot();
-window.EGYPT = { S, cam, setScale, tryPlace, selectBuilding, openSheet };
+window.EGYPT = { S, cam, setScale, doPlace, selectBuilding, openSheet, cancelMode };
 })();
 
 </script>
