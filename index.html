@@ -1530,8 +1530,8 @@ canvas.addEventListener('pointerdown', e => {
       const g = gridAt(pressStart.x, pressStart.y - 10);
       const b = occupantAt(Math.floor(g.gx), Math.floor(g.gy));
       if (b && BUILDINGS[b.id].main){
-        clearPress();
-        toast('ده معبد المدينة — مش بيتنقل');
+        longFired = true; clearPress();
+        toast('ده معبد المدينة — الأساس اللي بتتبني حواليه');
         return;
       }
       if (b){
@@ -1578,7 +1578,10 @@ function endPtr(e){
   if (!moved && !longFired && S.mode === 'idle'){
     const g = gridAt(e.clientX, e.clientY - 10);
     const b = occupantAt(Math.floor(g.gx), Math.floor(g.gy));
-    if (b){ const def = BUILDINGS[b.id]; toast(def.name + ' · ' + def.note + ' · اضغط مطوّل تنقله'); }
+    if (b){
+      const def = BUILDINGS[b.id];
+      toast(def.main ? (def.name + ' · ' + def.note) : (def.name + ' · ' + def.note + ' · اضغط مطوّل تنقله'));
+    }
   }
   if (ptrs.size === 0) moved = false;
 }
